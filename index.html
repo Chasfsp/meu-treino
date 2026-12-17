@@ -477,7 +477,7 @@ input,textarea,select,[contenteditable]{ -webkit-user-select:text; user-select:t
 'use strict';
 
 /* ================= Programas (dados, não código) ================= */
-const VERSAO_APP = '4.15';
+const VERSAO_APP = '4.16';
 /* o mesmo arquivo serve ao endereço oficial e ao de teste: cada um usa o seu banco */
 const AMBIENTES = {
   producao: { url: 'https://gspcitfcvypdchovnhve.supabase.co', chave: 'sb_publishable_VkL080hE9jt4hm_mdt4-Bg_0S3CXDV4' },
@@ -1492,7 +1492,7 @@ const CONTEUDO_EX = {
 const FOTO_EX = { leg_press: 'legpress', puxada_neutra: 'puxada', mesa_flexora: 'flexora' };
 /* fotos curadas dos exercícios: arquivos de texto fotos-ex-1.js a fotos-ex-4.js no repositório oficial (o teste usa os mesmos, pelo mesmo domínio) */
 /* arquivos de fotos no repositório oficial, pelo nome exato: as partes 5 a 7 antigas (cartões) não são mais usadas; as trocas estão no fotos-ex-15.js e as próximas partes seguem 16, 17... */
-const BASE_FOTOS_EX = '/meu-treino/', ARQS_FOTOS_EX = ['fotos-ex-1.js', 'fotos-ex-2.js', 'fotos-ex-3.js', 'fotos-ex-4.js', 'fotos-ex-15.js', 'fotos-ex-16.js'], VERSAO_FOTOS_EX = '1';
+const BASE_FOTOS_EX = '/meu-treino/', ARQS_FOTOS_EX = ['fotos-ex-1.js', 'fotos-ex-2.js', 'fotos-ex-3.js', 'fotos-ex-4.js', 'fotos-ex-15.js', 'fotos-ex-16.js', 'fotos-ex-17.js'], VERSAO_FOTOS_EX = '1';
 const fotosEx = () => window.FOTOS_EX || {};
 const urlFotoEx = id => fotosEx()[id] || (FOTO_EX[id] && FOTOS[FOTO_EX[id]]) || null;
 function carregarFotosEx() {
@@ -1584,7 +1584,15 @@ const VIDEOS_PADRAO = {
   agachamento_sumo: 'xP1wLymF2NE',
   abducao_polia: 'pogiCCrc5JM',
   abdominal_polia: 'ajVFDny5NoM',
-  prancha: 'ypA5NH4hqTU'
+  prancha: 'ypA5NH4hqTU',
+  /* 4.16: Shorts escolhidos pelo Carlos para os exercícios do V3.1 */
+  extensao_punho: 'DmFkpc-wLZI',
+  stiff_polia: 'PT6l7dKasD0',
+  desenvolvimento: 'er9w7Miia7M',
+  desenvolvimento_halter: 'DFXtzdXN_iY',
+  puxada_supinada: 'icllyMg-scY',
+  crossover_baixo_alto: 'EpUOIQFVQ6g',
+  rosca_bayesian: 'BB4dwOb-Hjw'
 };
 /* alternativas do Book: usadas automaticamente quando o vídeo principal não pode tocar dentro do app */
 /* reservas em ordem: o vídeo anterior do Book e a alternativa; usadas sozinhas quando o principal não toca dentro do app */
@@ -1620,7 +1628,7 @@ const VIDEOS_ALT = {
   rosca_direta: ['CBL8S3q9e60', 'ghl0bfn-hA0'],
   rosca_inversa: ['qGy5g0z3sOs', 'Ys_Iy4ajKps']
 };
-const VIDEOS_VERTICAIS = new Set(['4DwBvjRwYwg', '5NfVgT4CHFQ', '6ml0iz19DPw', 'BGs-8aVpT3Y', 'CHRqgc7iXIc', 'M-3NZhiypDc', 'MxO5joRVQUs', 'MzjQ92Lv9Xk', 'O3rDfWaXhhs', 'POd7l3C_rFE', 'RNxjVs8l55k', 'UAFP97Auvwc', 'VgPf-8vFZkk', 'VsFkpRULNwg', 'aG8F1RO-N24', 'acC6hFJuQPU', 'b_VtMa5S_YU', 'e9wrvK3kcQs', 'eJHyVyKVMZ4', 'eLpfsGNV5nU', 'ejoas0rScwo', 'j7xmT_IqztY', 'jyZlk9qWYDc', 'lsb18p3cOAk', 'sb7dx0Ob9Ig', 'tvPNLsuOulg', 'vgkJb94lK10', 'yURmeIEl1Fg', 'G2ejht5MZM0', '1lcMaxNgoec', 'ceq2KGuY9Ts', '-uBR4AQpeeQ', 'KBAhS6vPmns', '16vOND4Eq20', 'xq_Ge3P7NM0', 'q-G3dUw3E7I', 'QlhycV-rKAs', 'zbNFcAmLdJk', 'jmznZ45g8jc', 'kYacj_JafUg', 'ZTVC_Vj2vhc', 'EygaKO0sCLk', 'dh4z-Qq4uQ0', 'AeX0gWqffPk', 'xP1wLymF2NE', 'pogiCCrc5JM', 'ajVFDny5NoM', 'ypA5NH4hqTU']);
+const VIDEOS_VERTICAIS = new Set(['4DwBvjRwYwg', '5NfVgT4CHFQ', '6ml0iz19DPw', 'BGs-8aVpT3Y', 'CHRqgc7iXIc', 'M-3NZhiypDc', 'MxO5joRVQUs', 'MzjQ92Lv9Xk', 'O3rDfWaXhhs', 'POd7l3C_rFE', 'RNxjVs8l55k', 'UAFP97Auvwc', 'VgPf-8vFZkk', 'VsFkpRULNwg', 'aG8F1RO-N24', 'acC6hFJuQPU', 'b_VtMa5S_YU', 'e9wrvK3kcQs', 'eJHyVyKVMZ4', 'eLpfsGNV5nU', 'ejoas0rScwo', 'j7xmT_IqztY', 'jyZlk9qWYDc', 'lsb18p3cOAk', 'sb7dx0Ob9Ig', 'tvPNLsuOulg', 'vgkJb94lK10', 'yURmeIEl1Fg', 'G2ejht5MZM0', '1lcMaxNgoec', 'ceq2KGuY9Ts', '-uBR4AQpeeQ', 'KBAhS6vPmns', '16vOND4Eq20', 'xq_Ge3P7NM0', 'q-G3dUw3E7I', 'QlhycV-rKAs', 'zbNFcAmLdJk', 'jmznZ45g8jc', 'kYacj_JafUg', 'ZTVC_Vj2vhc', 'EygaKO0sCLk', 'dh4z-Qq4uQ0', 'AeX0gWqffPk', 'xP1wLymF2NE', 'pogiCCrc5JM', 'ajVFDny5NoM', 'ypA5NH4hqTU', 'DmFkpc-wLZI', 'PT6l7dKasD0', 'er9w7Miia7M', 'DFXtzdXN_iY', 'icllyMg-scY', 'EpUOIQFVQ6g', 'BB4dwOb-Hjw']);
 let apiYT = null;
 function carregarApiYT() {
   if (apiYT) return apiYT;
