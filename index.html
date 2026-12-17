@@ -206,6 +206,7 @@ button.btn-video{ background:transparent; cursor:pointer; }
 .validar-todas{ border:1px solid var(--line); border-radius:10px; background:var(--panel2); font-weight:650; min-height:42px; font-size:13px; }
 .dif-bloco{ border-top:1px solid var(--line); margin-top:12px; padding-top:10px; }
 .dif{ display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
+.dif.rir{ grid-template-columns:repeat(5,1fr); }
 .dif button{ min-height:42px; border-radius:9px; border:1px solid var(--line); background:var(--panel2); font-weight:650; font-size:14px; }
 .dif button[aria-pressed="true"]{ background:var(--orange); color:var(--on-orange); border-color:transparent; }
 .enviado{ display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:12px; font-size:13px; background:var(--done-bg); color:var(--done-text); border-radius:9px; padding:8px 10px; }
@@ -476,7 +477,7 @@ input,textarea,select,[contenteditable]{ -webkit-user-select:text; user-select:t
 'use strict';
 
 /* ================= Programas (dados, não código) ================= */
-const VERSAO_APP = '4.14';
+const VERSAO_APP = '4.15';
 /* o mesmo arquivo serve ao endereço oficial e ao de teste: cada um usa o seu banco */
 const AMBIENTES = {
   producao: { url: 'https://gspcitfcvypdchovnhve.supabase.co', chave: 'sb_publishable_VkL080hE9jt4hm_mdt4-Bg_0S3CXDV4' },
@@ -488,12 +489,44 @@ const SUPA_CHAVE = AMBIENTES[AMBIENTE].chave;
 const VERSAO_TERMOS = '0.2';
 const PROGRAMAS = {
   principal: {
-    versao: '2.0', nome: 'Superior e inferior', dias: 4, duracao: 'cerca de 55 min', resumo: 'Segunda, terça, quarta e fim de semana. Cada músculo 2× por semana.', ordem: ['A', 'B', 'C', 'D'],
+    versao: '2.0', nome: 'Superior e inferior 2.0', dias: 4, duracao: 'cerca de 55 min', resumo: 'Segunda, terça, quarta e fim de semana. Cada músculo 2× por semana.', diasTxt: 'segunda, terça, quarta e fim de semana', ordem: ['A', 'B', 'C', 'D'],
     treinos: {
       A: { nome: 'Superior 1', dia: 'Segunda', regiao: 'sup', desc: 'Peito, costas, ombros e braços, alternando empurrar e puxar.', ex: ['supino_inclinado', 'puxada_neutra', 'crucifixo', 'remada_baixa', 'elevacao_lateral', 'triceps_corda', 'rosca_maquina'] },
       B: { nome: 'Inferior 1', dia: 'Terça', regiao: 'inf', desc: 'Quadríceps, posteriores, glúteo médio, panturrilha e abdômen.', ex: ['leg_press', 'mesa_flexora', { id: 'extensora', series: 2 }, 'abdutora', 'panturrilha', 'abdominal'] },
       C: { nome: 'Superior 2', dia: 'Quarta', regiao: 'sup', desc: 'Peito, costas, deltoide lateral e posterior, bíceps e tríceps.', ex: ['supino_maquina', 'remada_aberta', 'elevacao_lateral', 'crucifixo_invertido', 'triceps_frances', 'rosca_scott'] },
       D: { nome: 'Inferior 2', dia: 'Sábado ou domingo', regiao: 'inf', desc: 'Glúteos, posteriores, quadríceps, lombar, adutores e core.', ex: ['leg_press_alto', 'flexora', 'extensora', 'extensao_lombar', 'adutora', 'panturrilha_sentado', 'pallof'] }
+    }
+  },
+  ul31: {
+    versao: '3.1', nome: 'Superior e inferior V3.1', dias: 4, duracao: 'cerca de 60 min, mais o cardio', resumo: 'Segunda, terça, quinta e sexta. Prioridade em peito e costas, ciclo de 7 semanas com RIR.', diasTxt: 'segunda, terça, quinta e sexta, com descanso na quarta e no fim de semana', ordem: ['A', 'B', 'C', 'D'],
+    /* ciclo: RIR alvo por semana; deload na semana 7 (metade das séries, RIR 4); compostos nunca abaixo de RIR 2 */
+    ciclo: { semanas: 7 }, rir: true,
+    lembretes: {
+      descanso: '120 s nos compostos e 60 a 90 s nos isolados',
+      aquecimento: '5 min de cardio leve e 1 a 2 séries de aproximação nos primeiros compostos. Elas não contam nas séries do treino.',
+      seguranca: 'Solte o ar no esforço e não prenda a respiração (evite Valsalva forte). Nos compostos, pare com pelo menos 2 repetições sobrando. Pare e avalie se sentir dor no peito, tontura, dor de cabeça forte, abaulamento abdominal ou dor articular.'
+    },
+    treinos: {
+      A: { nome: 'Superiores 1', dia: 'Segunda', regiao: 'sup', cardio: '20 min', desc: 'Peito e costas em prioridade, ombro lateral, braços e antebraço.', ex: [
+        { id: 'supino_inclinado', series: 4, min: 8, max: 12, rest: 120, comp: true }, { id: 'puxada_neutra', series: 3, min: 8, max: 12, rest: 120, comp: true },
+        { id: 'supino_maquina', series: 3, min: 8, max: 12, rest: 120, comp: true }, { id: 'remada_baixa', series: 3, min: 8, max: 12, rest: 120, comp: true },
+        { id: 'elevacao_lateral', series: 3, min: 12, max: 15, rest: 60 }, { id: 'triceps_corda', series: 2, min: 10, max: 15, rest: 60 },
+        { id: 'rosca_scott', series: 2, min: 10, max: 15, rest: 60 }, { id: 'extensao_punho', series: 2, min: 12, max: 15, rest: 60 }] },
+      B: { nome: 'Inferiores 1', dia: 'Terça', regiao: 'inf', cardio: '15 a 20 min leves', desc: 'Quadríceps, posteriores, glúteo, panturrilha e core.', ex: [
+        { id: 'leg_press', series: 3, min: 8, max: 12, rest: 120, comp: true }, { id: 'stiff_polia', series: 3, min: 8, max: 12, rest: 120, comp: true },
+        { id: 'extensora', series: 3, min: 10, max: 15, rest: 90 }, { id: 'flexora', series: 3, min: 10, max: 12, rest: 90 },
+        { id: 'gluteo_maquina', series: 2, min: 10, max: 15, rest: 90 }, { id: 'panturrilha', series: 3, min: 10, max: 15, rest: 60 },
+        { id: 'prancha', series: 3, min: 20, max: 30, rest: 60 }, { id: 'panturrilha_em_pe', series: 2, min: 15, max: 20, rest: 60 }] },
+      C: { nome: 'Superiores 2', dia: 'Quinta', regiao: 'sup', cardio: '25 a 30 min', desc: 'Ombros, costas, peito superior, deltoide posterior e braços.', ex: [
+        { id: 'desenvolvimento', series: 2, min: 8, max: 12, rest: 120, comp: true }, { id: 'puxada_supinada', series: 3, min: 8, max: 12, rest: 120, comp: true },
+        { id: 'crossover_baixo_alto', series: 3, min: 10, max: 15, rest: 90 }, { id: 'crucifixo_invertido', series: 2, min: 10, max: 15, rest: 60 },
+        { id: 'elevacao_lateral', series: 2, min: 12, max: 15, rest: 60 }, { id: 'rosca_bayesian', series: 2, min: 10, max: 15, rest: 60 },
+        { id: 'triceps_frances', series: 2, min: 10, max: 15, rest: 60 }, { id: 'rosca_inversa', series: 2, min: 10, max: 15, rest: 60 }] },
+      D: { nome: 'Inferiores 2', dia: 'Sexta', regiao: 'inf', cardio: '15 a 20 min leves', desc: 'Glúteo, quadríceps, posteriores, abdutores, adutores, panturrilha e core.', ex: [
+        { id: 'elevacao_pelvica', series: 3, min: 8, max: 12, rest: 120, comp: true }, { id: 'hack', series: 3, min: 8, max: 12, rest: 120, comp: true },
+        { id: 'mesa_flexora', series: 3, min: 10, max: 15, rest: 90 }, { id: 'abdutora', series: 3, min: 12, max: 15, rest: 90 },
+        { id: 'panturrilha_sentado', series: 3, min: 12, max: 15, rest: 60 }, { id: 'pallof', series: 3, min: 10, max: 12, rest: 60 },
+        { id: 'adutora', series: 2, min: 12, max: 15, rest: 90 }] }
     }
   },
   corpo: {
@@ -562,14 +595,22 @@ const EX = {
   agachamento_sumo: { nome: 'Agachamento sumô com halter', equip: 'Halter', g: ['Adutores'], gi: ['Glúteo', 'Quadríceps'], series: 3, min: 10, max: 12, rest: 90, dica: 'Pés afastados e pontas para fora; joelhos na direção dos pés.' },
   abducao_polia: { nome: 'Abdução na polia', equip: 'Polia baixa com caneleira', g: ['Glúteo médio'], gi: [], series: 3, min: 12, max: 15, rest: 60, dica: 'Tronco ereto; afaste a perna para o lado sem inclinar o corpo.' },
   abdominal_polia: { nome: 'Abdominal na polia (ajoelhado)', equip: 'Polia com corda', g: ['Core'], gi: [], series: 3, min: 12, max: 15, rest: 60, dica: 'Flexione o tronco levando os cotovelos às coxas; o quadril fica parado.' },
-  prancha: { nome: 'Prancha', equip: 'Peso corporal', g: ['Core'], gi: [], series: 3, min: 20, max: 45, rest: 60, dica: 'Conte as repetições como segundos na posição. Corpo em linha reta, sem deixar o quadril cair.' }
+  prancha: { nome: 'Prancha', equip: 'Peso corporal', g: ['Core'], gi: [], series: 3, min: 20, max: 45, rest: 60, dica: 'Conte as repetições como segundos na posição. Corpo em linha reta, sem deixar o quadril cair.' },
+  /* novos da 4.15 (programa Superior e inferior V3.1) */
+  extensao_punho: { nome: 'Extensão de punho na polia', equip: 'Polia baixa e banco', g: ['Antebraço'], gi: [], series: 2, min: 12, max: 15, rest: 60, dica: 'Antebraços apoiados no banco e palmas para baixo; suba só os punhos, devagar.' },
+  stiff_polia: { nome: 'Stiff na polia', equip: 'Polia baixa com barra ou corda', g: ['Posterior de coxa'], gi: ['Glúteo', 'Lombar'], series: 3, min: 8, max: 12, rest: 120, dica: 'De frente para a polia, leve o quadril para trás com as costas retas e suba empurrando o quadril à frente.' },
+  desenvolvimento: { nome: 'Desenvolvimento na máquina', equip: 'Máquina articulada', g: ['Ombro anterior'], gi: ['Ombro lateral', 'Tríceps'], series: 3, min: 8, max: 12, rest: 150, dica: 'Costas apoiadas e pegadas na altura dos ombros; empurre para cima sem travar os cotovelos.' },
+  desenvolvimento_halter: { nome: 'Desenvolvimento com halteres', equip: 'Halteres e banco com encosto', g: ['Ombro anterior'], gi: ['Ombro lateral', 'Tríceps'], series: 3, min: 8, max: 12, rest: 120, dica: 'Sentado com as costas apoiadas; suba os halteres sem bater um no outro e desça até a altura das orelhas.' },
+  puxada_supinada: { nome: 'Puxada alta supinada', equip: 'Polia com barra', g: ['Costas'], gi: ['Bíceps'], series: 3, min: 8, max: 12, rest: 150, dica: 'Palmas viradas para você, na largura dos ombros; puxe a barra até a parte de cima do peito.' },
+  crossover_baixo_alto: { nome: 'Crossover de baixo para cima', equip: 'Polia (crossover), cabos embaixo', g: ['Peito'], gi: ['Ombro anterior'], series: 3, min: 10, max: 15, rest: 90, dica: 'Polias embaixo; com os cotovelos levemente dobrados, suba as mãos à frente até a altura do queixo.' },
+  rosca_bayesian: { nome: 'Rosca Bayesian na polia', equip: 'Polia baixa com pegador', g: ['Bíceps'], gi: [], series: 2, min: 10, max: 15, rest: 90, dica: 'De costas para a polia, com o braço atrás do corpo; dobre o cotovelo sem levar o braço para a frente.' }
 };
 const GRUPOS = ['Peito', 'Costas', 'Quadríceps', 'Posterior de coxa', 'Glúteo', 'Ombro lateral', 'Ombro posterior', 'Ombro anterior', 'Bíceps', 'Tríceps', 'Panturrilha', 'Glúteo médio', 'Adutores', 'Core', 'Lombar', 'Antebraço'];
 const GRUPOS_GRANDES = ['Peito', 'Costas', 'Quadríceps', 'Posterior de coxa', 'Glúteo'];
 const META_SEMANA = 10;
 /* valores iniciais para quem ainda não tem histórico: [carga em kg, repetições] */
 const INICIAIS = { elevacao_lateral_maquina: [10, 12], elevacao_lateral_halter: [4, 12], supino_inclinado: [20, 10], supino_maquina: [20, 10], crucifixo: [20, 12], puxada_neutra: [25, 10], remada_baixa: [25, 10], remada_aberta: [27.5, 10], elevacao_lateral: [4, 12], crucifixo_invertido: [15, 12], triceps_corda: [8, 12], triceps_frances: [8, 12], rosca_maquina: [12.5, 10], rosca_scott: [10, 10], leg_press: [60, 10], leg_press_alto: [50, 10], extensora: [20, 12], mesa_flexora: [20, 10], flexora: [20, 10], abdutora: [25, 12], adutora: [25, 12], panturrilha: [25, 12], panturrilha_sentado: [20, 12], abdominal: [20, 12], extensao_lombar: [0, 10], pallof: [5, 10], gluteo_maquina: [27.5, 12], rosca_direta: [10, 10], rosca_inversa: [10, 12], triceps_testa: [8, 10] };
-const incremento = id => (id === 'prancha' ? 0 : ['leg_press', 'leg_press_alto', 'hack', 'elevacao_pelvica'].includes(id) ? 5 : ['elevacao_lateral', 'elevacao_lateral_halter', 'pallof', 'aducao_polia', 'abducao_polia'].includes(id) ? 1 : 2.5);
+const incremento = id => (id === 'prancha' ? 0 : ['leg_press', 'leg_press_alto', 'hack', 'elevacao_pelvica'].includes(id) ? 5 : ['elevacao_lateral', 'elevacao_lateral_halter', 'pallof', 'aducao_polia', 'abducao_polia', 'extensao_punho'].includes(id) ? 1 : 2.5);
 const ESFORCOS = [['Leve', 3], ['Moderado', 5], ['Difícil', 7], ['Muito difícil', 9]];
 const OBJETIVOS = ['Emagrecer preservando massa muscular', 'Ganhar massa muscular', 'Condicionamento', 'Força e saúde', 'Mobilidade e disposição'];
 const CAMPOS_MEDIDA = [['peso', 'Peso', 'kg'], ['cintura', 'Cintura', 'cm'], ['gordura', 'Gordura', '%'], ['magra', 'Massa magra', 'kg'], ['muscular', 'Massa muscular', 'kg']];
@@ -702,11 +743,67 @@ const TROCAS = {'supino_inclinado': ['supino_maquina', 'supino_inclinado_halter'
   'panturrilha': ['panturrilha_sentado', 'panturrilha_em_pe'],
   'panturrilha_sentado': ['panturrilha', 'panturrilha_em_pe'],
   'abdominal': ['pallof', 'abdominal_polia'],
-  'pallof': ['abdominal', 'prancha']};
+  'pallof': ['abdominal', 'prancha'],
+  /* novos da 4.15 (programa V3.1) */
+  'extensao_punho': ['rosca_inversa'],
+  'stiff_polia': ['stiff', 'extensao_lombar'],
+  'desenvolvimento': ['desenvolvimento_halter', 'supino_inclinado'],
+  'desenvolvimento_halter': ['desenvolvimento', 'supino_inclinado_halter'],
+  'puxada_supinada': ['puxada_neutra', 'puxada_articulada'],
+  'crossover_baixo_alto': ['crucifixo_polia', 'crucifixo'],
+  'rosca_bayesian': ['rosca_maquina', 'rosca_scott', 'rosca_direta'],
+  'panturrilha_em_pe': ['panturrilha_sentado', 'panturrilha']};
 const alternativasDe = id => { if (TROCAS[id]) return TROCAS[id].filter(k => EX[k]); const g = EX[id] && EX[id].g[0]; return g ? Object.keys(EX).filter(k => k !== id && EX[k].g[0] === g) : []; };
 function prescricao(id, t) {
   const d = EX[id] || {}, it = t && treinoDef(t) ? itensTreino(t).find(x => x.id === id) : null;
-  return { series: (it && it.series) || d.series || 3, min: (it && it.min) || d.min || 8, max: (it && it.max) || d.max || 12, rest: d.rest || 90 };
+  const p = { series: (it && it.series) || d.series || 3, min: (it && it.min) || d.min || 8, max: (it && it.max) || d.max || 12, rest: (it && it.rest) || d.rest || 90 };
+  if (it && it.rest) p.restProg = true;
+  if (it && it.comp) p.comp = true;
+  return p;
+}
+/* ----- ciclo de 7 semanas (programas com ciclo): semana atual e RIR alvo ----- */
+const ALVO_RIR = { 1: [3, 3], 2: [2, 3], 3: [2, 2], 4: [2, 2], 5: [1, 2], 6: [1, 2], 7: [4, 4] };
+const meiaNoite = x => { const t = String(x || ''); if (/^\d{4}-\d{2}-\d{2}$/.test(t)) { const [a, m, d] = t.split('-').map(Number); return new Date(a, m - 1, d).getTime(); } const d = new Date(x); d.setHours(0, 0, 0, 0); return d.getTime(); };
+const isoDoDia = t => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+/* próxima segunda-feira (ou hoje, se hoje for segunda) */
+const proximaSegundaISO = () => { const d = new Date(meiaNoite(Date.now())); d.setDate(d.getDate() + (8 - d.getDay()) % 7); return isoDoDia(d.getTime()); };
+const progPorChave = k => PROGRAMAS[k] || null;
+function cicloInfo(quando) {
+  const k = progChave(), P = progPorChave(k);
+  if (!P || !P.ciclo) return null;
+  const n = P.ciclo.semanas || 7, p = perfil();
+  let ini = p.cicloInicio ? meiaNoite(p.cicloInicio) : null;
+  if (!ini) { const prim = validas().filter(s => s.programa === k).slice(-1)[0]; ini = meiaNoite(prim ? prim.inicio : Date.now()); }
+  const dias = Math.round((meiaNoite(quando || Date.now()) - ini) / 864e5);
+  if (dias < 0) return { antes: true, semana: 0, ciclo: 0, n, inicio: ini, deload: false };
+  const abs = Math.floor(dias / 7), semana = abs % n + 1;
+  return { antes: false, semana, ciclo: Math.floor(abs / n) + 1, n, inicio: ini, deload: semana === n };
+}
+/* compostos nunca abaixo de RIR 2 (regra de segurança do programa) */
+const alvoRir = (ci, comp) => { const a = ci.antes ? ALVO_RIR[1] : (ALVO_RIR[ci.semana] || ALVO_RIR[1]); return comp && a[0] < 2 ? [2, Math.max(2, a[1])] : a.slice(); };
+const rirTxt = a => (!a ? '' : a[0] === a[1] ? `RIR ${a[0] >= 4 ? '4+' : a[0]}` : `RIR ${a[0]}–${a[1]}`);
+const cicloRotulo = ci => (!ci ? '' : ci.antes ? `Ciclo começa em ${dataCurta(ci.inicio)}` : `Semana ${ci.semana} de ${ci.n}${ci.ciclo > 1 ? ` · ciclo ${ci.ciclo}` : ''}${ci.deload ? ' · deload' : ''}`);
+function cicloTexto(ci) {
+  if (!ci) return '';
+  if (ci.antes) return `O ciclo de ${ci.n} semanas começa em ${dataCurta(ci.inicio)}. Até lá, deixe 3 repetições sobrando (RIR 3), como na semana 1.`;
+  if (ci.deload) return `Semana de deload: metade das séries, a mesma carga e 4 repetições sobrando (RIR 4).`;
+  const iso = alvoRir(ci, false), comp = alvoRir(ci, true);
+  if (rirTxt(iso) !== rirTxt(comp)) return `Alvo da semana: ${rirTxt(comp)} nos compostos e ${rirTxt(iso)} nos isolados. Falha é opcional e só nos isolados.`;
+  return `Alvo da semana: ${rirTxt(iso)} na última série de cada exercício.`;
+}
+const progDaSessao = s => progPorChave(s && s.programa);
+const usaRir = s => !!(progDaSessao(s) && progDaSessao(s).rir);
+/* RIR marcado vira fácil/moderado/difícil para as regras de carga: abaixo do alvo = difícil */
+const difDoRir = (r, a) => (a ? (r < a[0] ? 'Difícil' : r > a[1] ? 'Fácil' : 'Moderado') : (r <= 1 ? 'Difícil' : r >= 4 ? 'Fácil' : 'Moderado'));
+const difTxt = e => (e && e.rir != null ? `RIR ${e.rir >= 4 ? '4+' : e.rir}` : (e && e.dif) || '');
+function blocoDif(s, e, d) {
+  if (usaRir(s)) {
+    const a = e.p && e.p.rir;
+    return `<div class="smalltxt" style="font-size:13px;margin-bottom:6px">Quantas repetições sobraram na última série (RIR)?${a ? ` Alvo: ${rirTxt(a)}.` : ''}</div>
+      <div class="dif rir" role="group" aria-label="RIR de ${esc(d.nome)}">${[0, 1, 2, 3, 4].map(n => `<button data-a="rir" data-n="${n}" aria-pressed="${e.rir === n}">${n === 4 ? '4+' : n}</button>`).join('')}</div>`;
+  }
+  return `<div class="smalltxt" style="font-size:13px;margin-bottom:6px">Como foi esse exercício?</div>
+      <div class="dif" role="group" aria-label="Dificuldade de ${esc(d.nome)}">${['Fácil', 'Moderado', 'Difícil'].map(x => `<button data-a="dif" data-n="${x}" aria-pressed="${e.dif === x}">${x}</button>`).join('')}</div>`;
 }
 const regioesDe = r => (r === 'misto' ? ['sup', 'inf'] : [r || 'sup']);
 const regioesTreino = t => regioesDe(treinoDef(t) ? treinoDef(t).regiao : (t === 'B' || t === 'D' ? 'inf' : 'sup'));
@@ -754,7 +851,7 @@ function validas() {
 const doPrograma = () => validas().filter(s => !s.importado);
 function ultimaSessao(t) { return doPrograma().find(s => s.treino === t) || null; }
 function proximoTreino() {
-  const P = prog(), u = doPrograma().find(s => P.ordem.includes(s.treino));
+  const P = prog(), k = progChave(), u = doPrograma().find(s => P.ordem.includes(s.treino) && (!s.programa || s.programa === k || !progPorChave(s.programa)));
   if (!u) return P.ordem[0];
   return P.ordem[(P.ordem.indexOf(u.treino) + 1) % P.ordem.length];
 }
@@ -762,25 +859,27 @@ function historicoEx(id) {
   return validas().slice().reverse().map(s => {
     const e = s.ex && s.ex[id], sets = okSets(e);
     const dif = e && e.dif ? e.dif : (e && e.rf === 0 ? 'Difícil' : null);
-    return { d: s.inicio, sets, dif, p: (e && e.p) || prescricao(id, s.treino) };
+    return { d: s.inicio, sets, dif, rir: e && e.rir != null ? e.rir : null, deload: !!s.deload, p: (e && e.p) || prescricao(id, s.treino) };
   }).filter(r => r.sets.length);
 }
 function sugestao(id, p) {
-  const h = historicoEx(id);
+  const h = historicoEx(id).filter(r => !r.deload);
   if (!h.length) return { tipo: 'novo', texto: 'Primeira vez: comece leve e deixe 2 a 3 repetições sobrando para achar a carga.' };
   const u = h[h.length - 1], a = h[h.length - 2];
   const abaixo = r => r.sets.some(x => (x.r ?? 0) < p.min);
   if (u.sets.length >= u.p.series && u.sets.every(x => (x.r ?? 0) >= p.max)) {
-    if (u.dif === 'Difícil') return { tipo: 'dificil', texto: `Você chegou a ${p.max} reps, mas marcou difícil. Repita a carga até ficar moderado.` };
+    if (u.dif === 'Difícil') return { tipo: 'dificil', texto: u.rir != null ? `Você chegou a ${p.max} reps, mas com RIR ${u.rir}, abaixo do alvo. Repita a carga até sobrar o alvo.` : `Você chegou a ${p.max} reps, mas marcou difícil. Repita a carga até ficar moderado.` };
     return { tipo: 'subir', texto: `Bateu ${p.max} reps em todas as séries: suba o menor incremento hoje e volte para ${p.min} a ${Math.min(p.max, p.min + 2)} reps.` };
   }
   if (a && abaixo(u) && abaixo(a)) return { tipo: 'reduzir', texto: `Duas sessões abaixo de ${p.min} reps: reduza a carga em 5 a 10% e reconstrua.` };
   return { tipo: 'manter', texto: 'Mantenha a carga e tente uma repetição a mais em alguma série.' };
 }
 function valoresIniciais(id, p) {
-  const h = historicoEx(id), u = h[h.length - 1], inc = incremento(id);
+  const h = historicoEx(id).filter(r => !r.deload), u = h[h.length - 1], inc = incremento(id);
   const faixa = r => Math.min(p.max, Math.max(p.min, r ?? p.min));
   if (!u) { const d = INICIAIS[id] || [null, p.min]; return { origem: 'tabela', inc, sets: Array.from({ length: p.series }, () => ({ c: d[0], r: faixa(d[1]) })) }; }
+  /* deload: mesma carga da última vez, no piso da faixa, sem subir */
+  if (p.deload) return { origem: 'deload', inc, sets: Array.from({ length: p.series }, (_, k) => { const us = u.sets[k] || u.sets[u.sets.length - 1]; return { c: us.c, r: p.min }; }) };
   const sug = sugestao(id, p);
   return { origem: sug.tipo, inc, sets: Array.from({ length: p.series }, (_, k) => {
     const us = u.sets[k] || u.sets[u.sets.length - 1];
@@ -795,7 +894,8 @@ function textoOrigem(e) {
     subir: `Você bateu ${p.max} reps em todas as séries na última vez: a carga já veio ${numBR(e.inc)} kg maior.`,
     reduzir: `Duas sessões abaixo de ${p.min} reps: a carga já veio cerca de 10% menor.`,
     manter: 'Mesma carga da última vez. Tente uma repetição a mais em alguma série.',
-    dificil: 'Na última vez ficou difícil: mesma carga para consolidar.' })[e.origem] || '';
+    dificil: 'Na última vez ficou difícil: mesma carga para consolidar.',
+    deload: 'Semana de deload: metade das séries e a mesma carga da última vez. Pare com 4 repetições sobrando.' })[e.origem] || '';
 }
 function avisoRecuperacao(t) {
   const regs = regioesTreino(t);
@@ -1196,7 +1296,7 @@ function barras(v, grupos) {
 function cardTreino(t, destaque) {
   const tr = treinoDef(t), u = ultimaSessao(t), aviso = avisoRecuperacao(t), r = rascunho();
   return `<div class="card"><div class="workout"><div class="tw">${fotoTreino(t, 'm')}<b>${t}</b></div><div class="workout-info"><strong>Treino ${t} — ${esc(tr.nome)}</strong>
-      <div class="smalltxt">${esc(tr.desc)}</div><div class="smalltxt">${resumoTreino(t)}</div>
+      <div class="smalltxt">${esc(tr.desc)}</div><div class="smalltxt">${resumoTreino(t)}${tr.cardio ? ` · cardio ${esc(tr.cardio)}` : ''}</div>
       ${u ? `<div class="feito-em">✓ Concluído em ${dataLonga(u.inicio)}</div>` : `<div class="smalltxt" style="margin-top:5px">Ainda não concluído</div>`}</div>
       ${destaque ? '' : `<button class="btn small" data-a="iniciar" data-t="${t}" ${r ? 'disabled' : ''}>▶ Iniciar</button>`}</div>
     ${destaque ? '' : `<details class="lista-ex"><summary>Ver exercícios</summary><ul>${itensTreino(t).map(it => { const p = prescricao(it.id, t); return `<li><span>${esc(nomeEx(it.id))}${it.orig ? ' <small class="muted">(trocado)</small>' : ''}</span><span>${p.series} × ${p.min}–${p.max}</span></li>`; }).join('')}</ul></details>`}
@@ -1217,11 +1317,11 @@ const duracaoTxt = () => { const m = /(\d+)/.exec(prog().duracao || ''); return 
 /* minutos de uma sessão salva (ignora sessões sem fim ou esquecidas abertas) */
 const minutosSessao = s => { const m = s.fim && s.inicio ? (ms(s.fim) - ms(s.inicio)) / 60000 : 0; return m > 0 && m < 240 ? Math.round(m) : 0; };
 function cardHoje(t, r) {
-  const i = infoTreino(t), aviso = !r && avisoRecuperacao(t);
+  const i = infoTreino(t), aviso = !r && avisoRecuperacao(t), ci = cicloInfo();
   const min = r ? Math.max(0, Math.floor((Date.now() - ms(r.inicio)) / 60000)) : 0;
   return `<div class="hoje"><div class="linha">${fotoTreino(t)}
     <div style="min-width:0;display:flex;flex-direction:column;gap:6px;justify-content:center"><span class="nm">Treino ${esc(t)}</span><span class="reg">${esc(gruposTreino(t).replace(/ · /g, ' • '))}</span>
-      <span class="meta">${ICO.relogio}${r ? `${min} min em andamento` : esc(duracaoTxt())}</span><span class="meta">${ICO.lista}${i.n} exercícios</span></div></div>
+      <span class="meta">${ICO.relogio}${r ? `${min} min em andamento` : esc(duracaoTxt())}</span><span class="meta">${ICO.lista}${i.n} exercícios</span>${ci ? `<span class="meta">${ICO.calendario}${esc(cicloRotulo(ci))}${ci.antes ? '' : ' · ' + esc(ci.deload ? 'RIR 4' : rirTxt(alvoRir(ci, true)))}</span>` : ''}</div></div>
     ${aviso ? `<p class="aviso" style="margin:0">${esc(aviso)}</p>` : ''}
     ${r ? `<button class="btn full cta" data-a="continuar">${ICO.playLinha}Continuar treino</button>` : `<button class="btn full cta" data-a="iniciar" data-t="${t}">${ICO.playLinha}Iniciar treino</button>`}</div>`;
 }
@@ -1262,11 +1362,12 @@ function vHome() {
 function vWorkouts() {
   const P = prog();
   let h = `<div class="row between" style="flex-wrap:nowrap"><div><div class="eyebrow">Plano de treinamento</div><h2>Meus treinos</h2></div><button class="btn ghost small" data-go="library">Biblioteca</button></div>
-    <p class="muted">Sem calendário fixo: faça o próximo treino quando tiver disponibilidade e estiver recuperado. A sequência avança após concluir e salvar cada sessão.${P.ordem.length === 4 ? ' Sugestão: segunda, terça, quarta e fim de semana.' : ''}</p>`;
+    <p class="muted">Sem calendário fixo: faça o próximo treino quando tiver disponibilidade e estiver recuperado. A sequência avança após concluir e salvar cada sessão.${P.diasTxt ? ` Sugestão: ${esc(P.diasTxt)}.` : ''}</p>`;
   const r = rascunho();
   if (r) h += `<div class="sectionhead" style="margin-top:4px"><h2>Treino em andamento</h2></div>` + cardAndamento(r) + `<p class="smalltxt">Termine ou descarte o treino em andamento para começar outro.</p>`;
   h += P.ordem.map(t => cardTreino(t, false)).join('');
-  h += `<div class="card" style="margin-top:6px"><div class="row between"><div><div class="eyebrow">Programa atual</div><strong>${esc(P.nome)}</strong><div class="smalltxt">${P.dias} treinos por semana, ${P.duracao}</div></div>
+  const ciW = cicloInfo();
+  h += `<div class="card" style="margin-top:6px"><div class="row between"><div><div class="eyebrow">Programa atual</div><strong>${esc(P.nome)}</strong><div class="smalltxt">${P.dias} treinos por semana, ${P.duracao}</div>${ciW ? `<div class="smalltxt">${esc(cicloRotulo(ciW))}. ${esc(cicloTexto(ciW))}</div>` : ''}</div>
       <button class="btn secondary small" data-go="recomecar">↺ Começar do zero</button></div></div>
     <div class="card"><h3>Como funciona</h3><p class="smalltxt">Os campos já vêm preenchidos com a carga sugerida: confira e valide. O descanso começa sozinho com o tempo certo de cada exercício. A musculação vem primeiro, depois o cardio. O histórico fica salvo na sua conta e aparece em qualquer aparelho.</p></div>`;
   return h;
@@ -1326,7 +1427,7 @@ const FOTOS = window.FOTOS || {};
 const FOTO_TREINO = { A: 'supino', B: 'legpress', C: 'puxada', D: 'flexora' };
 const ALT_FOTO = { supino: 'Atleta fazendo supino inclinado', legpress: 'Atleta no leg press', puxada: 'Atleta na puxada alta', flexora: 'Atleta na mesa flexora' };
 const fotoTreino = (t, cls) => { const k = FOTO_TREINO[t]; return k && FOTOS[k] ? `<img class="thumb ${cls || ''}" src="${FOTOS[k]}" alt="${ALT_FOTO[k]}" loading="lazy">` : `<span class="thumb ${cls || ''}" aria-hidden="true">${ICON_CAM}</span>`; };
-const DIAS_SUG = { principal: { A: 'Seg', B: 'Ter', C: 'Qua', D: 'Sáb' }, corpo: { A: 'Seg', B: 'Qua', C: 'Sex' }, essencial: { A: 'Seg', B: 'Qui' } };
+const DIAS_SUG = { principal: { A: 'Seg', B: 'Ter', C: 'Qua', D: 'Sáb' }, ul31: { A: 'Seg', B: 'Ter', C: 'Qui', D: 'Sex' }, corpo: { A: 'Seg', B: 'Qua', C: 'Sex' }, essencial: { A: 'Seg', B: 'Qui' } };
 const diaSugerido = t => ((DIAS_SUG[progChave()] || {})[t] || '');
 /* orientação geral de execução (preliminar; revisar com profissional de educação física) */
 const CONTEUDO_EX = {
@@ -1378,7 +1479,14 @@ const CONTEUDO_EX = {
   agachamento_sumo: { passos: ['Afaste bem os pés, com as pontas para fora, e segure um halter com as duas mãos.', 'Desça dobrando os joelhos na direção dos pés, com o tronco ereto.', 'Suba empurrando o chão até ficar em pé.'], dicas: ['Desça até onde conseguir manter o tronco ereto.', 'Solte o ar ao subir.'], erros: ['Deixar os joelhos caírem para dentro.', 'Inclinar o tronco demais para a frente.'] },
   abducao_polia: { passos: ['Prenda a caneleira no tornozelo mais distante da polia e apoie a mão na máquina.', 'Afaste essa perna para o lado, para longe da polia.', 'Volte devagar até as pernas se juntarem.'], dicas: ['Movimento curto e controlado já trabalha bem o glúteo.', 'Faça os dois lados, começando pelo mais fraco.'], erros: ['Inclinar o tronco para o lado.', 'Girar o pé para fora.'] },
   abdominal_polia: { passos: ['Ajoelhe de frente para a polia alta e segure a corda ao lado da cabeça.', 'Flexione o tronco levando os cotovelos em direção às coxas.', 'Volte devagar até o tronco ficar ereto.'], dicas: ['Solte o ar ao descer.', 'Pense em enrolar a coluna.'], erros: ['Sentar sobre os calcanhares para ajudar.', 'Puxar a corda com os braços.'] },
-  prancha: { passos: ['Apoie os antebraços no chão, com os cotovelos abaixo dos ombros.', 'Estenda as pernas e fique na ponta dos pés, com o corpo em linha reta.', 'Segure a posição pelo tempo da série, respirando normalmente.'], dicas: ['Contraia o abdômen e o glúteo.', 'Registre os segundos no lugar das repetições.'], erros: ['Deixar o quadril cair ou subir demais.', 'Prender a respiração.'] }
+  prancha: { passos: ['Apoie os antebraços no chão, com os cotovelos abaixo dos ombros.', 'Estenda as pernas e fique na ponta dos pés, com o corpo em linha reta.', 'Segure a posição pelo tempo da série, respirando normalmente.'], dicas: ['Contraia o abdômen e o glúteo.', 'Registre os segundos no lugar das repetições.'], erros: ['Deixar o quadril cair ou subir demais.', 'Prender a respiração.'] },
+  extensao_punho: { passos: ['Sente de frente para a polia baixa e apoie os antebraços nas coxas ou no banco, com os punhos para fora.', 'Segure a barra com as palmas para baixo e deixe os punhos descerem devagar.', 'Suba só os punhos, sem tirar os antebraços do apoio, e volte em 2 segundos.'], dicas: ['Carga leve e movimento curto e controlado.', 'Segure a barra com firmeza, sem abrir os dedos.'], erros: ['Levantar os antebraços para ajudar.', 'Usar carga demais e dar trancos.'] },
+  stiff_polia: { passos: ['De frente para a polia baixa, segure a barra ou a corda com os braços estendidos e os joelhos levemente dobrados.', 'Leve o quadril para trás, com as costas retas, até sentir o posterior da coxa alongar.', 'Suba empurrando o quadril para a frente, sem curvar a lombar.'], dicas: ['O cabo fica perto das pernas o tempo todo.', 'Desça só até onde conseguir manter as costas retas.'], erros: ['Arredondar as costas para descer mais.', 'Dobrar demais os joelhos e transformar em agachamento.'] },
+  desenvolvimento: { passos: ['Ajuste o banco para as pegadas ficarem na altura dos ombros e apoie bem as costas.', 'Empurre para cima até quase estender os braços, sem travar os cotovelos.', 'Desça em 2 a 3 segundos até as mãos voltarem à altura dos ombros.'], dicas: ['Solte o ar ao empurrar e puxe o ar na descida.', 'Abdômen firme e lombar encostada.'], erros: ['Arquear a lombar para empurrar.', 'Descer rápido e sem controle.'] },
+  desenvolvimento_halter: { passos: ['Sente no banco com encosto alto e leve os halteres até a altura dos ombros, palmas para a frente.', 'Empurre os halteres para cima até quase estender os braços.', 'Desça devagar até a altura das orelhas.'], dicas: ['Cotovelos um pouco à frente do corpo.', 'Use carga menor que na máquina.'], erros: ['Bater os halteres no alto.', 'Tirar as costas do encosto.'] },
+  puxada_supinada: { passos: ['Ajuste o apoio das coxas e segure a barra com as palmas viradas para você, na largura dos ombros.', 'Puxe levando os cotovelos para baixo, rente ao corpo, até a barra chegar à parte de cima do peito.', 'Volte devagar até estender os braços, sem soltar o peso.'], dicas: ['Pense em puxar com os cotovelos.', 'Peito aberto e leve inclinação do tronco para trás.'], erros: ['Embalar o tronco para ajudar.', 'Puxar a barra atrás da cabeça.'] },
+  crossover_baixo_alto: { passos: ['Ajuste as duas polias embaixo e fique no centro do crossover, com um pé à frente.', 'Com os cotovelos levemente dobrados, suba as mãos à frente do corpo até a altura do queixo.', 'Volte devagar até os braços ficarem um pouco atrás da linha do corpo.'], dicas: ['Pense em levar as mãos para cima e para dentro.', 'Peito alto e ombros baixos.'], erros: ['Dobrar e estender os cotovelos, virando uma rosca.', 'Subir as mãos acima da cabeça.'] },
+  rosca_bayesian: { passos: ['De costas para a polia baixa, segure o pegador com uma mão e dê um passo à frente, com o braço atrás do corpo.', 'Dobre o cotovelo trazendo a mão em direção ao ombro, sem levar o braço para a frente.', 'Volte devagar até o braço estender e o bíceps alongar.'], dicas: ['Faça um braço de cada vez.', 'Um pé à frente do outro ajuda no equilíbrio.'], erros: ['Levar o cotovelo para a frente.', 'Girar o tronco para ajudar.'] }
 };
 
 const FOTO_EX = { leg_press: 'legpress', puxada_neutra: 'puxada', mesa_flexora: 'flexora' };
@@ -1637,8 +1745,9 @@ function cardExFoco(id) {
   const hist = historicoEx(id), ult = hist[hist.length - 1], feitos = okSets(e).length, n = e.sets.length, done = feitos === n && n > 0, orig = textoOrigem(e);
   let h = `<div class="exercise foco ${done ? 'done' : ''}" data-ex="${id}">
     <div class="row between" style="margin-bottom:6px"><strong>Registro das séries</strong><span class="ex-cont" data-cont>${feitos}/${n}</span></div>
+    ${e.p && e.p.rir ? `<p class="smalltxt" style="margin:0 0 8px">Alvo: ${rirTxt(e.p.rir)} na última série${e.p.comp ? ' (composto)' : ''}.</p>` : ''}
     ${orig ? `<p class="nota-ini">${esc(orig)}</p>` : ''}
-    ${ult ? `<p class="ultima">Última vez (${dataCurta(ult.d)}): ${esc(fmtSets(ult.sets))}${ult.dif ? `, ${ult.dif.toLowerCase()}` : ''}</p>` : ''}
+    ${ult ? `<p class="ultima">Última vez (${dataCurta(ult.d)}): ${esc(fmtSets(ult.sets))}${ult.rir != null ? `, RIR ${ult.rir >= 4 ? '4+' : ult.rir}` : ult.dif ? `, ${ult.dif.toLowerCase()}` : ''}</p>` : ''}
     <div class="setcab foco" aria-hidden="true"><span></span><span>Carga (kg)</span><span>Repetições</span><span></span></div>`;
   e.sets.forEach((st, k) => {
     const cls = f => (st.ok ? 'class="locked" readonly' : st['m' + f] ? '' : 'class="sug"'), dis = st.ok ? 'disabled' : '';
@@ -1648,11 +1757,10 @@ function cardExFoco(id) {
       <button class="validate-set" data-a="ok" aria-pressed="${!!st.ok}" aria-label="${st.ok ? 'Desfazer' : 'Validar'} série ${k + 1}">✓</button></div>`;
   });
   h += `<div class="acoes-serie"><button class="add-set" data-a="menos-serie" aria-label="Remover uma série">− Série</button><button class="add-set" data-a="mais-serie" aria-label="Adicionar uma série">+ Série</button><button class="validar-todas" data-a="todas" ${done ? 'disabled' : ''}>${done ? '✓ Todas validadas' : '✓ Validar todas'}</button></div>`;
-  if (e.enviado) h += `<div class="enviado"><span>✓ ${esc(e.dif || 'Registrado')}${e.desc ? ' · ' + esc(e.desc) : ''}</span><button data-a="editar-envio">Editar</button></div>`;
+  if (e.enviado) h += `<div class="enviado"><span>✓ ${esc(difTxt(e) || 'Registrado')}${e.desc ? ' · ' + esc(e.desc) : ''}</span><button data-a="editar-envio">Editar</button></div>`;
   else {
     const aberta = S.notas.has(id) || marcas(e.desc).some(m => !MARCAS_EX.includes(m));
-    h += `<div class="dif-bloco"><div class="smalltxt" style="font-size:13px;margin-bottom:6px">Como foi esse exercício?</div>
-      <div class="dif" role="group" aria-label="Dificuldade de ${esc(d.nome)}">${['Fácil', 'Moderado', 'Difícil'].map(x => `<button data-a="dif" data-n="${x}" aria-pressed="${e.dif === x}">${x}</button>`).join('')}</div>
+    h += `<div class="dif-bloco">${blocoDif(s, e, d)}
       <div class="smalltxt" style="font-size:13px;margin:12px 0 6px">Algo a anotar? (opcional)</div><div class="chips peq">${MARCAS_EX.map(m => `<button class="chip" data-a="marca-ex" data-t="${m}" aria-pressed="${marcas(e.desc).includes(m)}">${m}</button>`).join('')}</div>
       ${aberta ? `<div class="field" style="margin-top:8px"><textarea rows="2" data-desc maxlength="300" placeholder="Escreva se quiser" aria-label="Anotação sobre ${esc(d.nome)}">${esc(e.desc || '')}</textarea></div>` : `<button class="lnk" style="margin-top:6px" data-a="nota-abrir">+ Escrever</button>`}</div>`;
   }
@@ -1670,11 +1778,11 @@ function cardEx(id) {
   let h = `<div class="exercise ${done ? 'done' : ''}" data-ex="${id}">
     <div class="ex-topo">${fotoCurada(id)}<div class="ex-info">
       <div class="ex-cab"><div class="exercise-title">${esc(d.nome)}</div><span class="ex-cont" data-cont>${feitos}/${e.sets.length}</span></div>
-      <div class="exercise-meta" style="margin-bottom:0">${p.series} séries · ${p.min}–${p.max} reps · descanso ${mmss(p.rest)}<br>${esc(d.g.join(', '))}${d.equip ? ' · ' + esc(d.equip.toLowerCase()) : ''}</div>
+      <div class="exercise-meta" style="margin-bottom:0">${p.series} séries · ${p.min}–${p.max} reps${p.rir ? ' · ' + rirTxt(p.rir) : ''} · descanso ${mmss(p.rest)}<br>${esc(d.g.join(', '))}${d.equip ? ' · ' + esc(d.equip.toLowerCase()) : ''}</div>
       <div class="row" style="gap:6px">${videoDe(id) ? `<button class="btn-video" data-a="video" data-ex-id="${id}">▶ Vídeo</button>` : `<a class="btn-video" href="${esc(linkVideo(id))}" target="_blank" rel="noopener">▶ Ver vídeo</a>`}<button class="btn-video" data-a="trocar" aria-label="Trocar ${esc(d.nome)} por outro exercício">⇄ Trocar</button></div>${e.orig ? `<div class="smalltxt" style="margin-top:4px">No lugar de: ${esc(nomeEx(e.orig))}</div>` : ''}</div></div>
     ${orig ? `<p class="nota-ini">${esc(orig)}</p>` : ''}
     <details class="lista-ex" style="margin-top:4px"><summary>Como executar</summary><p class="exercise-details" style="margin-top:4px">${esc(d.dica)}</p></details>
-    ${ult ? `<p class="ultima">Última vez (${dataCurta(ult.d)}): ${esc(fmtSets(ult.sets))}${ult.dif ? `, ${ult.dif.toLowerCase()}` : ''}</p>` : ''}
+    ${ult ? `<p class="ultima">Última vez (${dataCurta(ult.d)}): ${esc(fmtSets(ult.sets))}${ult.rir != null ? `, RIR ${ult.rir >= 4 ? '4+' : ult.rir}` : ult.dif ? `, ${ult.dif.toLowerCase()}` : ''}</p>` : ''}
     <div class="setcab" aria-hidden="true"><span></span><span>Carga (kg)</span><span>Reps</span><span></span><span></span></div>`;
   e.sets.forEach((st, k) => {
     const cls = f => (st.ok ? 'class="locked" readonly' : st['m' + f] ? '' : 'class="sug"');
@@ -1685,11 +1793,10 @@ function cardEx(id) {
       <button class="validate-set" data-a="ok" aria-pressed="${!!st.ok}" aria-label="Validar série ${k + 1}">✓</button></div>`;
   });
   h += `<div class="acoes-serie"><button class="add-set" data-a="menos-serie" aria-label="Remover uma série">− Série</button><button class="add-set" data-a="mais-serie" aria-label="Adicionar uma série">+ Série</button><button class="validar-todas" data-a="todas" ${done ? 'disabled' : ''}>${done ? '✓ Todas validadas' : '✓ Validar todas'}</button></div>`;
-  if (e.enviado) h += `<div class="enviado"><span>✓ ${esc(e.dif || 'Registrado')}${e.desc ? ' · ' + esc(e.desc) : ''}</span><button data-a="editar-envio">Editar</button></div>`;
+  if (e.enviado) h += `<div class="enviado"><span>✓ ${esc(difTxt(e) || 'Registrado')}${e.desc ? ' · ' + esc(e.desc) : ''}</span><button data-a="editar-envio">Editar</button></div>`;
   else {
     const aberta = S.notas.has(id) || marcas(e.desc).some(m => !MARCAS_EX.includes(m));
-    h += `<div class="dif-bloco"><div class="smalltxt" style="font-size:13px;margin-bottom:6px">Como foi esse exercício?</div>
-      <div class="dif" role="group" aria-label="Dificuldade de ${esc(d.nome)}">${['Fácil', 'Moderado', 'Difícil'].map(n => `<button data-a="dif" data-n="${n}" aria-pressed="${e.dif === n}">${n}</button>`).join('')}</div>
+    h += `<div class="dif-bloco">${blocoDif(s, e, d)}
       ${aberta ? `<div class="field" style="margin-top:8px"><textarea rows="2" data-desc maxlength="300" placeholder="Anotação importante: ajuste do aparelho, dor, sensação…" aria-label="Anotação sobre ${esc(d.nome)}">${esc(e.desc || '')}</textarea></div>` : `<button class="lnk" style="margin-top:6px" data-a="nota-abrir">+ Anotação importante</button>`}
       <button class="btn full" style="margin-top:8px" data-a="enviar">Enviar</button></div>`;
   }
@@ -1757,18 +1864,21 @@ function linhaExLista(id, i) {
   const d = EX[id] || { nome: nomeEx(id), g: [] }, p = e.p || prescricao(id, s.treino), f = okSets(e).length, n = e.sets.length;
   const estado = e.enviado ? 'feito' : f ? 'andamento' : 'pendente', fu = urlFotoEx(id);
   const mini = fu ? `<img class="thumb p" src="${esc(fu)}" alt="" loading="lazy" data-esconde>` : `<span class="thumb p" aria-hidden="true">${ICON_CAM}</span>`;
-  return `<button class="exl ${estado}" data-a="abrir-ex" data-id="${id}"><span class="exl-n">${i + 1}</span>${mini}<span class="exl-info"><span class="exl-nome">${esc(d.nome)}</span><span class="reg">${esc(d.g.join(', '))}</span><span class="smalltxt" style="margin:0">${p.series} séries · ${p.min}–${p.max} reps</span></span><span class="exl-estado">${e.enviado ? '✓ ' : ''}${f}/${n}</span></button>`;
+  return `<button class="exl ${estado}" data-a="abrir-ex" data-id="${id}"><span class="exl-n">${i + 1}</span>${mini}<span class="exl-info"><span class="exl-nome">${esc(d.nome)}</span><span class="reg">${esc(d.g.join(', '))}</span><span class="smalltxt" style="margin:0">${p.series} séries · ${p.min}–${p.max} reps${p.rir ? ' · ' + rirTxt(p.rir) : ''}</span></span><span class="exl-estado">${e.enviado ? '✓ ' : ''}${f}/${n}</span></button>`;
 }
 function vSession() {
   const s = S.atual, tr = treinoDef(s.treino), pr = progressoTexto(s);
   if (s.foco && s.ex[s.foco]) return vExercicio(s.foco);
   const pend = proximoPendente(null);
+  const L = (progDaSessao(s) || {}).lembretes || null, ci = s.ciclo ? Object.assign({}, s.ciclo, { inicio: meiaNoite(s.ciclo.inicio) }) : null;
   let h = `<h2 style="margin-top:0">Treino ${esc(s.treino)} — ${esc(nomeTreino(s))}</h2><p class="muted">${esc(tr ? tr.desc : '')}</p>
+    ${ci ? `<div class="card"><div class="row between"><strong>${esc(cicloRotulo(ci))}</strong>${ci.deload ? '<span class="pill">Deload</span>' : ''}</div><p class="smalltxt" style="margin:6px 0 0">${esc(cicloTexto(ci))}</p></div>` : ''}
     <div class="card"><div class="row between"><strong>Progresso da sessão</strong><strong id="prog-pct">${pr.pct}%</strong></div>
       <div class="progress" style="margin-top:9px"><span id="prog-bar" class="${pr.pct === 100 ? 'cheio' : ''}" style="width:${pr.pct}%"></span></div><div class="smalltxt" id="prog-txt" style="margin-top:7px">${pr.txt}</div></div>
     <div class="card"><div class="row between"><div><span class="pill">Etapa 1</span><h3 style="margin-top:8px">Musculação — primeiro</h3></div><span class="pill">Força e hipertrofia · antes do cardio</span></div>
-      <p class="smalltxt">Valores tracejados são sugestões: confira, ajuste se precisar e valide. O descanso começa sozinho, cerca de 2 a 3 min nos multiarticulares e 60 a 90 s nos isoladores.</p>
-      <p class="aviso">Tontura, dor ou aperto no peito, falta de ar fora do normal ou dor de cabeça forte: pare o treino.</p>
+      <p class="smalltxt">Valores tracejados são sugestões: confira, ajuste se precisar e valide. O descanso começa sozinho, ${L && L.descanso ? esc(L.descanso) : 'cerca de 2 a 3 min nos multiarticulares e 60 a 90 s nos isoladores'}.</p>
+      ${L && L.aquecimento ? `<p class="smalltxt"><strong>Aquecimento:</strong> ${esc(L.aquecimento)}</p>` : ''}
+      <p class="aviso">${L && L.seguranca ? esc(L.seguranca) : 'Tontura, dor ou aperto no peito, falta de ar fora do normal ou dor de cabeça forte: pare o treino.'}</p>
       ${pend ? `<button class="btn full cta" style="margin:4px 0 12px" data-a="abrir-ex" data-id="${pend}">${ICO.playLinha}${okSets(s.ex[pend]).length || s.lista.indexOf(pend) > 0 ? 'Continuar' : 'Começar'}: ${esc(nomeEx(pend))}</button>` : ''}
       <div class="exercise-list">${s.lista.map((id, i) => linhaExLista(id, i)).join('')}</div>
       <button class="complete-session ${s.forcaOk ? 'done' : ''}" data-a="forca">${s.forcaOk ? '✓ Musculação concluída' : 'Concluir sessão de musculação'}</button></div>
@@ -1791,8 +1901,9 @@ function cardioInner() {
   const s = S.atual, c = s.cardio, seg = cardioDecorrido(c), inter = c.modo === 'intervalado', iniciado = seg > 0 || c.rodando, liberado = s.forcaOk;
   if (c.pulado && !c.feito) return `<div class="row between"><div><span class="pill">Etapa 2</span><h3 style="margin-top:8px">Cardio pulado hoje</h3></div><button class="btn secondary small" data-a="c-pular">Desfazer</button></div>
     <p class="smalltxt" style="margin:6px 0 0">Sem cardio nesta sessão. Se mudar de ideia, toque em Desfazer.</p>`;
-  return `<div class="row between"><div><span class="pill">Etapa 2</span><h3 style="margin-top:8px">Cardio — por último</h3></div><span class="pill">Tempo livre</span></div>
-    <p class="smalltxt">${liberado ? 'Escolha o formato e registre o tempo; não há duração obrigatória. Ritmo em que dá para conversar.' : 'A etapa de cardio é liberada depois que você concluir a musculação.'}</p>
+  const meta = s.cardioMeta;
+  return `<div class="row between"><div><span class="pill">Etapa 2</span><h3 style="margin-top:8px">Cardio — por último</h3></div><span class="pill">${meta ? 'Meta: ' + esc(meta) : 'Tempo livre'}</span></div>
+    <p class="smalltxt">${liberado ? (meta ? `Meta deste treino: ${esc(meta)}, em ritmo que dá para conversar. Escolha o formato e registre o tempo.` : 'Escolha o formato e registre o tempo; não há duração obrigatória. Ritmo em que dá para conversar.') : 'A etapa de cardio é liberada depois que você concluir a musculação.'}</p>
     <div class="${liberado ? '' : 'bloqueado'}">
       <div class="row" style="gap:8px;margin:12px 0"><button class="btn small ${inter ? 'secondary' : ''}" data-a="c-modo" data-m="continuo" ${iniciado ? 'disabled' : ''}>Contínuo</button><button class="btn small ${inter ? '' : 'secondary'}" data-a="c-modo" data-m="intervalado" ${iniciado ? 'disabled' : ''}>Intercalado</button></div>
       ${inter ? `<div class="grid"><div class="field"><label for="c-forte">Minutos correndo</label><input id="c-forte" inputmode="decimal" data-cf="forte" value="${esc(numBR(c.forte))}" ${iniciado ? 'disabled' : ''}></div>
@@ -1852,7 +1963,7 @@ async function trocarExercicio(id) {
   });
   const novo = await pendente;
   if (!novo || novo === '0' || !EX[novo]) return;
-  const pOrig = e.p || prescricao(id, s.treino), pNovo = Object.assign({}, pOrig, { rest: EX[novo].rest || pOrig.rest }), v = valoresIniciais(novo, pNovo);
+  const pOrig = e.p || prescricao(id, s.treino), pNovo = Object.assign({}, pOrig, { rest: pOrig.restProg ? pOrig.rest : (EX[novo].rest || pOrig.rest) }), v = valoresIniciais(novo, pNovo);
   s.lista[s.lista.indexOf(id)] = novo; delete s.ex[id];
   s.ex[novo] = { sets: v.sets.map(x => ({ c: x.c, r: x.r, ok: false })), desc: '', dif: null, enviado: false, origem: v.origem, inc: v.inc, p: pNovo, orig: novo !== original ? original : undefined };
   if (sempre) { const pf = Object.assign({}, perfil()); pf.trocas = Object.assign({}, pf.trocas || {}); if (novo === original) delete pf.trocas[original]; else pf.trocas[original] = novo; gravarDoc(pf); }
@@ -2036,7 +2147,7 @@ function gerarRelatorio(dias) {
   if (meds.length) L.push(`Medições (últimos meses): ${meds.map(m => `${dataISO(m.data)} ${fmtMed(m)}`).join('; ')}`);
   L.push('', 'Evolução por exercício (primeira e última sessão do período):');
   [...new Set([...P.ordem.flatMap(t => itensTreino(t).map(x => x.id)), ...ss.flatMap(listaDe)])].forEach(id => {
-    const regs = ss.map(s => ({ d: s.inicio, sets: okSets(s.ex && s.ex[id]), dif: s.ex && s.ex[id] ? s.ex[id].dif : null })).filter(r => r.sets.length);
+    const regs = ss.map(s => ({ d: s.inicio, sets: okSets(s.ex && s.ex[id]), dif: s.ex && s.ex[id] ? (s.ex[id].rir != null ? `${s.ex[id].dif || ''} (RIR ${s.ex[id].rir})`.trim() : s.ex[id].dif) : null })).filter(r => r.sets.length);
     if (!regs.length) return;
     const pr = prescricao(id, null), a = regs[0], u = regs[regs.length - 1], difs = regs.map(r => r.dif).filter(Boolean);
     L.push(`- ${nomeEx(id)} (${pr.min}–${pr.max} reps): ${regs.length === 1 ? `${dataCurta(a.d)} ${fmtSets(a.sets)}` : `${dataCurta(a.d)} ${fmtSets(a.sets)} → ${dataCurta(u.d)} ${fmtSets(u.sets)}`}; ${regs.length} ${regs.length > 1 ? 'sessões' : 'sessão'}; como foi: ${difs.length ? difs.join(', ').toLowerCase() : 'não registrado'}; sugestão do app: ${sugestao(id, pr).tipo}`);
@@ -2060,7 +2171,8 @@ function montarPrompt() {
   return ['Você é um treinador de força experiente revisando os registros de treino de um aluno.',
     'Responda em português do Brasil, em texto simples, sem markdown: parágrafos curtos e listas com hífen. No máximo 300 palavras.',
     'Estrutura: 1) o que está indo bem; 2) ajustes para a próxima semana, com cargas por exercício quando os dados permitirem; 3) sinais de alerta de recuperação, se houver.',
-    'O aluno marca cada exercício como fácil, moderado ou difícil. Regras do programa: dupla progressão (subir carga só ao bater o topo da faixa em todas as séries com técnica); 2 a 3 repetições de sobra nas duas primeiras semanas e depois 1 a 2 nos isoladores; meta de cerca de 10 séries por grupo muscular por semana; 48 h entre treinos dos mesmos músculos; não recomendar falha nos exercícios grandes; cardio moderado depois da musculação.',
+    prog().rir ? `Programa ${prog().nome}. O aluno marca o RIR (repetições que sobraram) da última série de cada exercício. Regras: ciclo de 7 semanas com RIR alvo 3 na semana 1, 2 a 3 na 2, 2 nas semanas 3 e 4, 1 a 2 nas semanas 5 e 6 só nos isolados (compostos sempre RIR 2 ou mais) e deload na 7 (metade das séries, RIR 4); dupla progressão (subir carga ao bater o topo da faixa em todas as séries e voltar ao piso); descanso de 120 s nos compostos e 60 a 90 s nos isolados; +1 série em peito, costas ou glúteo se a carga progrediu 2 a 3 semanas com boa recuperação; −1 série ou deload se a performance cair 2 semanas seguidas ou surgir dor articular; no máximo +2 séries por músculo no bloco; exercícios fixos no ciclo; cardio leve depois da musculação. Semana atual: ${cicloInfo() ? cicloRotulo(cicloInfo()) : 'não definida'}.`
+      : 'O aluno marca cada exercício como fácil, moderado ou difícil. Regras do programa: dupla progressão (subir carga só ao bater o topo da faixa em todas as séries com técnica); 2 a 3 repetições de sobra nas duas primeiras semanas e depois 1 a 2 nos isoladores; meta de cerca de 10 séries por grupo muscular por semana; 48 h entre treinos dos mesmos músculos; não recomendar falha nos exercícios grandes; cardio moderado depois da musculação.',
     'Não dê diagnóstico médico. Se algo nos dados sugerir risco à saúde, recomende procurar o médico.',
     `Aluno: ${p.idade ? p.idade + ' anos, ' : ''}experiência ${(p.experiencia || 'iniciante').toLowerCase()}${p.altura ? `, ${numBR(p.altura)} m de altura` : ''}.`,
     `Dores, restrições e observações de saúde informadas: ${p.saude && p.saude.trim() ? p.saude.trim() : 'nenhuma'}`,
@@ -2306,7 +2418,7 @@ function vProfile() {
         <p class="smalltxt" style="margin:6px 0 0">Depois de ativar, a tela de entrada mostra "Entrar com a digital": basta tocar no sensor do celular, sem digitar senha.</p>` : '<p class="smalltxt" style="margin:0">Este navegador não permite entrar com a digital.</p>'}</div>
       <div class="cad-sec" style="margin-top:14px"><span class="rot">Vídeos dos exercícios</span><div class="chips"><button class="chip" data-a="yt-premium" aria-pressed="${!!perfil().ytPremium}">${perfil().ytPremium ? '✓ ' : ''}Tenho YouTube Premium</button></div><p class="smalltxt" style="margin:6px 0 0">Ligado, os vídeos usam a sua conta do YouTube aberta neste navegador e tocam sem anúncios.</p></div>
       <div class="row" style="margin-top:10px"><button class="btn secondary small" data-a="trocar-senha">${S.trocarSenha ? 'Cancelar' : 'Trocar senha'}</button><button class="btn secondary small" data-a="auth-sair">Sair da conta</button>${dadosLegados() && LS.get('mt_migracao', null) === 'recusada' ? `<button class="btn secondary small" data-a="migrar">Enviar dados antigos deste celular</button>` : ''}</div></div>
-    <div class="card"><h3>${esc(p.nome || 'Seu perfil')}</h3><p class="smalltxt">Objetivo: ${esc(p.objetivo || 'não definido')}. Programa: ${esc(prog().nome)}.</p>
+    <div class="card"><h3>${esc(p.nome || 'Seu perfil')}</h3><p class="smalltxt">Objetivo: ${esc(p.objetivo || 'não definido')}. Programa: ${esc(prog().nome)}.${cicloInfo() ? ` ${esc(cicloRotulo(cicloInfo()))}.` : ''}</p>
       ${p.altura ? `<div class="linha-info"><span class="muted">Altura</span><strong>${numBR(p.altura)} m</strong></div>` : ''}
       ${p.idade ? `<div class="linha-info"><span class="muted">Idade</span><strong>${p.idade} anos</strong></div>` : ''}
       ${ultimaCom('peso') ? `<div class="linha-info"><span class="muted">Peso de referência</span><strong>${numBR1(ultimaCom('peso').peso)} kg</strong></div>` : ''}
@@ -2316,6 +2428,7 @@ function vProfile() {
     h += `<div class="card"><h3>Editar perfil</h3>${secaoCadastro(1, S.ed, 'p-')}${secaoCadastro(2, S.ed, 'p-')}${secaoCadastro(3, S.ed, 'p-')}<div class="cad-sec"><span class="rot">Exame de referência</span>${botaoAnexo('pr-')}${p.refExame ? `<button class="lnk" data-a="ver-exame" data-ref="${esc(p.refExame.ref)}">📎 Ver exame salvo</button>` : ''}</div>
       <h3 style="margin-top:16px">Bioimpedância de referência</h3>${botaoFoto('pr-')}
       <div class="fields" style="margin-top:8px"><div class="field larga"><label for="pr-data">Data do exame</label><input type="date" id="pr-data" value="${esc(p.refData || '')}"></div></div>
+      ${progPorChave(S.ed.programa) && progPorChave(S.ed.programa).ciclo ? `<h3 style="margin-top:16px">Ciclo de ${progPorChave(S.ed.programa).ciclo.semanas} semanas</h3><div class="fields" style="margin-top:8px"><div class="field larga"><label for="pr-ciclo">Início da semana 1</label><input type="date" id="pr-ciclo" value="${esc(progDe(p) === S.ed.programa && p.cicloInicio ? String(p.cicloInicio).slice(0, 10) : proximaSegundaISO())}"></div></div><p class="smalltxt" style="margin-top:6px">O app mostra a semana do ciclo e o RIR alvo de cada treino. Na semana ${progPorChave(S.ed.programa).ciclo.semanas} (deload) as séries caem pela metade.</p>` : ''}
       <div style="margin-top:9px">${camposBio('pr-', p.ref || {})}</div>
       <button class="btn full" style="margin-top:14px" data-a="perfil-salvar">Salvar perfil</button></div>`;
   }
@@ -2405,12 +2518,12 @@ function converterAntigo(dados) {
   return docs;
 }
 function gerarCSV() {
-  const cab = ['data', 'treino', 'exercicio', 'serie', 'carga_kg', 'reps', 'validada', 'dificuldade', 'anotacao', 'esforco', 'cardio_min', 'cardio_modo', 'obs_treino'];
+  const cab = ['data', 'treino', 'exercicio', 'serie', 'carga_kg', 'reps', 'validada', 'dificuldade', 'rir', 'anotacao', 'esforco', 'cardio_min', 'cardio_modo', 'obs_treino'];
   const cel = v => { const t = String(v ?? ''); return /[;"\n\r]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
   const linhas = [cab];
   validas().slice().sort(maisAntigo).forEach(s => listaDe(s).forEach(id => {
     const e = s.ex && s.ex[id]; if (!e) return; const c = s.cardio || {};
-    e.sets.forEach((x, k) => linhas.push([dataLonga(s.inicio), s.treino, nomeEx(id), k + 1, numBR(x.c), x.r ?? '', x.ok ? 'sim' : 'não', e.dif || '', e.desc || '', s.esforco || '', c.seg ? Math.round(c.seg / 60) : '', c.seg ? (c.modo === 'intervalado' ? 'intercalado' : 'contínuo') : '', s.obs || '']));
+    e.sets.forEach((x, k) => linhas.push([dataLonga(s.inicio), s.treino, nomeEx(id), k + 1, numBR(x.c), x.r ?? '', x.ok ? 'sim' : 'não', e.dif || '', e.rir != null ? e.rir : '', e.desc || '', s.esforco || '', c.seg ? Math.round(c.seg / 60) : '', c.seg ? (c.modo === 'intervalado' ? 'intercalado' : 'contínuo') : '', s.obs || '']));
   }));
   return '\ufeff' + linhas.map(l => l.map(cel).join(';')).join('\r\n');
 }
@@ -2499,14 +2612,18 @@ async function iniciarTreino(t, substituir) {
   if (rascunho()) { toast('Já existe um treino em andamento'); return; }
   const aviso = avisoRecuperacao(t);
   if (aviso && !await confirmar(aviso + ' Começar mesmo assim?', 'Começar', 'Voltar')) return;
-  const ex = {}, lista = [];
+  const ex = {}, lista = [], ci = cicloInfo();
   itensTreino(t).forEach(it => {
-    const p = prescricao(it.id, t), v = valoresIniciais(it.id, p);
+    const p = prescricao(it.id, t);
+    if (ci) { p.rir = alvoRir(ci, p.comp); if (ci.deload) { p.series = Math.max(1, Math.ceil(p.series / 2)); p.rir = [4, 4]; p.deload = true; } }
+    const v = valoresIniciais(it.id, p);
     ex[it.id] = { sets: v.sets.map(x => ({ c: x.c, r: x.r, ok: false })), desc: '', dif: null, enviado: false, origem: v.origem, inc: v.inc, p }; lista.push(it.id);
   });
   const P = prog(), tr = treinoDef(t);
   S.atual = normalizarAtual({ id: 's' + Date.now(), tipo: 'sessao', v: 3, prog: P.versao, programa: progChave(), treino: t, nomeTreino: tr.nome, regiao: tr.regiao, lista,
     inicio: new Date().toISOString(), fim: null, status: 'andamento', forcaOk: false, esforco: 'Moderado', rpe: 5, obs: '', ex, foco: lista[0] || null });
+  if (ci) { S.atual.ciclo = { semana: ci.semana, ciclo: ci.ciclo, n: ci.n, antes: ci.antes, deload: ci.deload, inicio: isoDoDia(ci.inicio) }; if (ci.deload) S.atual.deload = true; }
+  if (tr.cardio) S.atual.cardioMeta = tr.cardio;
   S.abaEx = 'exec';
   salvarAtual(true, true);
   ir('session', substituir); manterTelaLigada();
@@ -2651,13 +2768,14 @@ async function tratarClique(ev) {
       st[f] = Math.max(0, f === 'c' ? Math.round((atual + (+b.dataset.d) * passo) * 10) / 10 : Math.round(atual + (+b.dataset.d)));
       st['m' + f] = true; art.outerHTML = cardEx(id); salvarAtual(true); break;
     }
-    case 'ok': case 'todas': case 'descanso': case 'mais-serie': case 'menos-serie': case 'dif': case 'nota-abrir': case 'enviar': case 'editar-envio': {
+    case 'ok': case 'todas': case 'descanso': case 'mais-serie': case 'menos-serie': case 'dif': case 'rir': case 'nota-abrir': case 'enviar': case 'editar-envio': {
       const art = b.closest('[data-ex]'), id = art.dataset.ex, e = s.ex[id], p = e.p || prescricao(id, s.treino);
       if (a === 'descanso') { prepararAudio(); iniciarTimer(p.rest); return; }
       if (a === 'dif') { e.dif = b.dataset.n; art.querySelectorAll('[data-a="dif"]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); salvarAtual(true); return; }
+      if (a === 'rir') { e.rir = +b.dataset.n; e.dif = difDoRir(e.rir, p.rir); art.querySelectorAll('[data-a="rir"]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); salvarAtual(true); return; }
       if (a === 'nota-abrir') { S.notas.add(id); art.outerHTML = cardEx(id); const t = document.querySelector(`[data-ex="${id}"] [data-desc]`); if (t) t.focus(); return; }
       if (a === 'enviar') {
-        if (!e.dif) { e.dif = 'Moderado'; toast('Sem dificuldade escolhida: registrado como moderado'); }
+        if (!e.dif) { e.dif = 'Moderado'; toast(usaRir(s) ? 'Sem RIR marcado: registrado como dentro do alvo' : 'Sem dificuldade escolhida: registrado como moderado'); }
         e.enviado = true; e.enviadoEm = new Date().toISOString(); salvarAtual(true, true);
         if (s.foco === id) { pararTimer(); irProximoEx(id); return; }
         art.outerHTML = cardEx(id); toast('Registrado no treino'); return;
@@ -2747,6 +2865,8 @@ async function tratarClique(ev) {
       const p = perfilDosDados(S.ed || dadosDoPerfil(perfil()), perfil()); S.ed = null;
       if (S.anexos['pr-']) { p.refExame = S.anexos['pr-']; delete S.anexos['pr-']; }
       p.refData = $('#pr-data').value || null; p.ref = lerBio('pr-');
+      const Pn = progPorChave(progDe(p)), ciEl = $('#pr-ciclo');
+      if (Pn && Pn.ciclo) p.cicloInicio = (ciEl && ciEl.value) || (progDe(perfil()) !== progDe(p) || !p.cicloInicio ? proximaSegundaISO() : p.cicloInicio);
       gravarDoc(p); S.editarPerfil = false; render(); toast('Perfil salvo'); break;
     }
     case 'cadastro': {
