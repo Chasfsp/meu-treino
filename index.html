@@ -242,6 +242,13 @@ button.btn-video{ background:transparent; cursor:pointer; }
 .troca-atual{ display:flex; gap:12px; align-items:center; background:var(--panel2); border:1px solid var(--line); border-radius:14px; padding:10px; margin:10px 0; }
 .troca-atual img,.troca-atual .ico{ width:76px; height:50px; object-fit:cover; border-radius:8px; flex-shrink:0; display:flex; align-items:center; justify-content:center; background:#000; }
 .troca-atual strong{ display:block; font-size:15px; }
+.add-ex{ display:block; width:100%; margin:12px 0 4px; padding:13px; border:1.5px dashed var(--orange); border-radius:14px; background:transparent; color:var(--orange); font:inherit; font-weight:800; cursor:pointer; }
+.addex-busca{ width:100%; padding:11px 12px; border-radius:12px; border:1px solid var(--line); background:var(--panel2); color:var(--text); font:inherit; margin-bottom:6px; }
+.addex-grupo h4{ margin:14px 0 6px; font-size:13px; color:var(--muted); }
+.addex-op{ display:flex; gap:10px; align-items:center; width:100%; text-align:left; padding:8px; margin-top:6px; border:1px solid var(--line); border-radius:12px; background:var(--panel2); color:var(--text); font:inherit; cursor:pointer; }
+.addex-op img,.addex-op .ico{ width:64px; height:40px; object-fit:cover; border-radius:8px; flex-shrink:0; display:flex; align-items:center; justify-content:center; background:#000; }
+.addex-op .ico svg{ width:20px; height:20px; opacity:.55; }
+.addex-op strong{ display:block; font-size:14px; } .addex-op small{ display:block; font-size:12px; }
 .troca-op{ border:1px solid var(--line); border-radius:16px; overflow:hidden; background:var(--panel2); margin-top:12px; }
 .troca-midia{ position:relative; aspect-ratio:16/9; background:#000; cursor:pointer; overflow:hidden; }
 .troca-midia img,.troca-midia iframe{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; border:0; }
@@ -491,7 +498,7 @@ input,textarea,select,[contenteditable]{ -webkit-user-select:text; user-select:t
 'use strict';
 
 /* ================= Programas (dados, não código) ================= */
-const VERSAO_APP = '5.2';
+const VERSAO_APP = '5.7';
 /* o mesmo arquivo serve ao endereço oficial e ao de teste: cada um usa o seu banco */
 const AMBIENTES = {
   producao: { url: 'https://gspcitfcvypdchovnhve.supabase.co', chave: 'sb_publishable_VkL080hE9jt4hm_mdt4-Bg_0S3CXDV4' },
@@ -520,6 +527,7 @@ const PROGRAMAS = {
     }
   },
   abcde: {
+    simples: true,
     versao: '1.0', nome: 'ABCDE — bloco de 12 semanas', dias: 5, duracao: 'cerca de 75 min + cardio', resumo: 'Cinco treinos em sequência (A a E). As variantes mudam a cada ciclo concluído e o volume cresce aos poucos em 12 semanas.', ordem: ['A', 'B', 'C', 'D', 'E'], bloco: true,
     treinos: {
       A: { nome: 'Peito, tríceps e abdômen', dia: 'Segunda', regiao: 'peito', desc: 'Supinos com o peito descansado, depois adução, tríceps e abdômen.', cardioMin: 25, cardioTxt: 'até 25 min: caminhada; corrida só se liberada e bem tolerada', prep: 'Preparação: Peck Deck leve, 1 × 20 + 1 × 15, sem fadiga. Elas são as 2 preparatórias do Peck Deck: registre lá e não repita quando chegar a ele.', prepEx: 'crucifixo',
@@ -542,12 +550,12 @@ const PROGRAMAS = {
     }
   },
   raquel: {
-    versao: '1.0', nome: 'Treino Raquel', dias: 4, duracao: 'cerca de 55 min', resumo: 'Quatro treinos em sequência (A a D), em qualquer dia. Cada músculo 2× por semana. Tela simples, com RIR só na última série.', ordem: ['A', 'B', 'C', 'D'], simples: true, fotoPrimeiroEx: true,
+    versao: '2.0', nome: 'Treino Raquel', dias: 4, duracao: 'cerca de 70 min', resumo: 'Quatro treinos em sequência (A a D), em qualquer dia. 8 exercícios por treino, sem repetir na semana, pernas em primeiro. Tela simples, com RIR só na última série.', ordem: ['A', 'B', 'C', 'D'], simples: true, fotoPrimeiroEx: true,
     treinos: {
-      A: { nome: 'Glúteos e posteriores', regiao: 'post', desc: 'Glúteos e posteriores de coxa.', ex: [{ id: 'elevacao_pelvica', series: 4, min: 8, max: 10, rest: 150 }, { id: 'stiff', series: 3, min: 10, max: 12, rest: 120 }, { id: 'leg_press_alto', series: 3, min: 10, max: 12, rest: 120 }, { id: 'mesa_flexora', series: 3, min: 10, max: 12, rest: 75 }, { id: 'coice_cabo', series: 3, min: 12, max: 12, rest: 75 }, { id: 'abdutora', series: 3, min: 15, max: 15, rest: 75 }] },
-      B: { nome: 'Superiores 1', regiao: 'sup', desc: 'Costas, peito, ombros, bíceps e core.', ex: [{ id: 'puxada_aberta', series: 3, min: 10, max: 12, rest: 120 }, { id: 'supino_maquina', series: 3, min: 8, max: 10, rest: 120 }, { id: 'remada_baixa', series: 3, min: 10, max: 12, rest: 120 }, { id: 'desenvolvimento_maquina', series: 3, min: 10, max: 12, rest: 120 }, { id: 'rosca_inclinada', series: 3, min: 10, max: 12, rest: 75 }, { id: 'prancha', series: 3, min: 30, max: 45, rest: 60 }] },
-      C: { nome: 'Quadríceps e interna de coxa', regiao: 'quad', desc: 'Quadríceps, adutores, posteriores e panturrilha.', ex: [{ id: 'leg_press', series: 4, min: 8, max: 10, rest: 150 }, { id: 'agachamento_sumo', series: 3, min: 10, max: 12, rest: 120 }, { id: 'extensora', series: 3, min: 12, max: 12, rest: 75 }, { id: 'flexora', series: 3, min: 12, max: 12, rest: 75 }, { id: 'adutora', series: 3, min: 12, max: 15, rest: 75 }, { id: 'panturrilha_em_pe', series: 4, min: 12, max: 15, rest: 60 }] },
-      D: { nome: 'Superiores 2', regiao: 'sup', desc: 'Costas, peito, ombros, tríceps e core.', ex: [{ id: 'remada_articulada', series: 3, min: 10, max: 12, rest: 120 }, { id: 'crucifixo', series: 3, min: 12, max: 12, rest: 75 }, { id: 'elevacao_lateral_halter', series: 3, min: 12, max: 15, rest: 75 }, { id: 'face_pull', series: 3, min: 12, max: 15, rest: 75 }, { id: 'triceps_corda', series: 3, min: 12, max: 12, rest: 75 }, { id: 'pallof', series: 3, min: 10, max: 12, rest: 60 }] }
+      A: { nome: 'Glúteo e posteriores', regiao: 'post', desc: 'Glúteos, posteriores de coxa, lombar e abdômen.', ex: [{ id: 'elevacao_pelvica', series: 4, min: 8, max: 10, rest: 150 }, { id: 'stiff', series: 3, min: 10, max: 12, rest: 120 }, { id: 'leg_press_alto', series: 3, min: 10, max: 12, rest: 120 }, { id: 'mesa_flexora', series: 3, min: 10, max: 12, rest: 75 }, { id: 'coice_cabo', series: 3, min: 12, max: 12, rest: 75 }, { id: 'abdutora', series: 3, min: 15, max: 15, rest: 75 }, { id: 'extensao_lombar', series: 3, min: 12, max: 15, rest: 75 }, { id: 'crunch_reverso', series: 3, min: 12, max: 15, rest: 60 }] },
+      B: { nome: 'Superiores 1 + panturrilha', regiao: 'sup', desc: 'Costas, peito, ombros, bíceps, panturrilha e core.', ex: [{ id: 'puxada_aberta', series: 3, min: 10, max: 12, rest: 120 }, { id: 'supino_maquina', series: 3, min: 8, max: 10, rest: 120 }, { id: 'remada_baixa', series: 3, min: 10, max: 12, rest: 120 }, { id: 'desenvolvimento_maquina', series: 3, min: 10, max: 12, rest: 120 }, { id: 'elevacao_lateral_halter', series: 3, min: 12, max: 15, rest: 75 }, { id: 'rosca_inclinada', series: 3, min: 10, max: 12, rest: 75 }, { id: 'panturrilha_sentado', series: 4, min: 12, max: 15, rest: 60 }, { id: 'prancha', series: 3, min: 30, max: 45, rest: 60 }] },
+      C: { nome: 'Quadríceps e interna de coxa', regiao: 'quad', desc: 'Quadríceps, adutores, glúteos e posteriores.', ex: [{ id: 'agachamento_smith', series: 3, min: 8, max: 10, rest: 120 }, { id: 'hack', series: 4, min: 8, max: 10, rest: 150 }, { id: 'agachamento_sumo', series: 3, min: 10, max: 12, rest: 120 }, { id: 'extensora', series: 3, min: 12, max: 12, rest: 75 }, { id: 'flexora', series: 3, min: 12, max: 12, rest: 75 }, { id: 'adutora', series: 3, min: 12, max: 15, rest: 75 }, { id: 'abducao_polia', series: 3, min: 12, max: 12, rest: 60 }, { id: 'gluteo_maquina', series: 3, min: 12, max: 12, rest: 75 }] },
+      D: { nome: 'Superiores 2 + panturrilha', regiao: 'sup', desc: 'Costas, peito, ombros, tríceps, panturrilha e core.', ex: [{ id: 'remada_articulada', series: 3, min: 10, max: 12, rest: 120 }, { id: 'supino_inclinado_halter', series: 3, min: 10, max: 12, rest: 120 }, { id: 'crucifixo', series: 3, min: 12, max: 12, rest: 75 }, { id: 'elevacao_lateral', series: 3, min: 12, max: 15, rest: 75 }, { id: 'face_pull', series: 3, min: 12, max: 15, rest: 75 }, { id: 'triceps_corda', series: 3, min: 12, max: 12, rest: 75 }, { id: 'panturrilha', series: 4, min: 12, max: 15, rest: 60 }, { id: 'pallof', series: 3, min: 10, max: 12, rest: 60 }] }
     }
   }
 };
@@ -620,7 +628,8 @@ const EX = {
   extensao_lombar_maquina: { nome: 'Extensão lombar na máquina', equip: 'Máquina', g: ['Lombar'], gi: ['Glúteo'], series: 2, min: 12, max: 15, rest: 90, dica: 'Amplitude confortável; termine com o tronco ereto, sem passar da vertical.' },
   coice_cabo: { nome: 'Coice no cabo', equip: 'Polia baixa e caneleira', g: ['Glúteo'], gi: ['Posterior de coxa'], series: 3, min: 12, max: 15, rest: 75, uni: true, dica: 'Caneleira no tornozelo; leve a perna para trás e para cima sem arquear a lombar. Faça os dois lados.' },
   desenvolvimento_maquina: { nome: 'Desenvolvimento na máquina', equip: 'Máquina', g: ['Ombro anterior'], gi: ['Ombro lateral', 'Tríceps'], series: 3, min: 10, max: 12, rest: 120, dica: 'Pegadores na altura dos ombros; empurre para cima sem arquear a lombar.' },
-  remada_articulada: { nome: 'Remada articulada', equip: 'Máquina articulada', g: ['Costas'], gi: ['Bíceps', 'Ombro posterior'], series: 3, min: 10, max: 12, rest: 120, dica: 'Peito no apoio; puxe os pegadores até a lateral do tronco juntando as escápulas.' }
+  remada_articulada: { nome: 'Remada articulada', equip: 'Máquina articulada', g: ['Costas'], gi: ['Bíceps', 'Ombro posterior'], series: 3, min: 10, max: 12, rest: 120, dica: 'Peito no apoio; puxe os pegadores até a lateral do tronco juntando as escápulas.' },
+  agachamento_smith: { nome: 'Agachamento no Smith', equip: 'Smith', g: ['Quadríceps'], gi: ['Glúteo', 'Adutores'], series: 3, min: 8, max: 10, rest: 120, dica: 'Pés um pouco à frente da barra; desça até as coxas ficarem paralelas, com os calcanhares no chão.' }
 };
 const GRUPOS = ['Peito', 'Costas', 'Quadríceps', 'Posterior de coxa', 'Glúteo', 'Ombro lateral', 'Ombro posterior', 'Ombro anterior', 'Bíceps', 'Tríceps', 'Panturrilha', 'Glúteo médio', 'Adutores', 'Core', 'Lombar', 'Antebraço'];
 const GRUPOS_GRANDES = ['Peito', 'Costas', 'Quadríceps', 'Posterior de coxa', 'Glúteo'];
@@ -817,7 +826,7 @@ const TROCAS = {'supino_inclinado': ['supino_maquina', 'supino_inclinado_halter'
   'triceps_maquina': ['triceps_testa', 'triceps_frances'],
   'puxada_aberta': ['puxada_articulada', 'remada_serrote'],
   'remada_serrote': ['remada_baixa', 'puxada_articulada'],
-  'hack': ['leg_press_alto', 'agachamento_sumo'],
+  'hack': ['agachamento_smith', 'leg_press_alto', 'agachamento_sumo'],
   'panturrilha_em_pe': ['panturrilha_sentado', 'panturrilha'],
   'elevacao_lateral_halter': ['elevacao_lateral_maquina', 'remada_alta'],
   'face_pull': ['crucifixo_inverso_polia', 'crucifixo_invertido'],
@@ -827,13 +836,15 @@ const TROCAS = {'supino_inclinado': ['supino_maquina', 'supino_inclinado_halter'
   'gluteo_maquina': ['abducao_polia', 'leg_press_alto'],
   'coice_cabo': ['gluteo_maquina', 'abducao_polia'],
   'desenvolvimento_maquina': ['desenvolvimento_halter', 'elevacao_lateral_maquina'],
-  'remada_articulada': ['remada_baixa', 'remada_serrote', 'puxada_articulada']};
+  'remada_articulada': ['remada_baixa', 'remada_serrote', 'puxada_articulada'],
+  'agachamento_smith': ['hack', 'leg_press', 'agachamento_sumo'],
+  'abducao_polia': ['abdutora', 'gluteo_maquina']};
 const alternativasDe = id => { if (TROCAS[id]) return TROCAS[id].filter(k => EX[k]); const g = EX[id] && EX[id].g[0]; return g ? Object.keys(EX).filter(k => k !== id && EX[k].g[0] === g) : []; };
 function prescricao(id, t) {
   const d = EX[id] || {}, it = t && treinoDef(t) ? itensTreino(t).find(x => x.id === id) : null;
   if (it && it.e != null) {
     const sem = bloco().semana, sb = SEMANAS_BLOCO[sem], uniSlot = !!(it.uni || (EX[it.orig || id] || {}).uni);
-    return { series: efetivasSemana(it.e, sem), prep: it.p || 0, ePlano: it.e, min: it.min, max: it.max, rest: it.rest, restMax: it.restMax || null,
+    return { series: efetivasSemana(it.e, sem), prep: 1, ePlano: it.e, min: it.min, max: it.max, rest: it.rest, restMax: it.restMax || null,
       uni: it.orig ? !!d.uni : uniSlot, uniSlot, rir: sb.min, rirTxt: sb.rir, semana: sem };
   }
   return { series: (it && it.series) || d.series || 3, min: (it && it.min) || d.min || 8, max: (it && it.max) || d.max || 12, rest: (it && it.rest) || d.rest || 90 };
@@ -913,6 +924,13 @@ function sugestao(id, p) {
 }
 /* dupla progressão: sugerir o menor incremento só depois de 2 sessões comparáveis com todas as séries no topo da faixa e RIR adequado; nunca aumentar sozinho */
 function sugestaoBloco(id, p) {
+  const r = sugestaoBlocoLonga(id, p);
+  if (!prog().simples) return r;
+  const curto = { novo: `Primeira vez: carga para ${p.min} reps com RIR ${p.rirTxt}.`, topo: 'Topo da faixa de novo: mantenha a carga.', subir: r.carga != null ? `Topo duas vezes: suba para ${fmtKg(r.carga)} e volte para ${p.min} reps.` : r.texto,
+    confirma: 'Bateu o topo: repita a carga para confirmar.', abaixo: `Ficou abaixo de ${p.min} na última vez: mantenha ou reduza.`, manter: 'Mesma carga: tente 1 repetição a mais.' };
+  return Object.assign({}, r, { texto: curto[r.tipo] || r.texto });
+}
+function sugestaoBlocoLonga(id, p) {
   const todos = historicoEx(id), inc = incremento(id);
   if (!todos.length) return { tipo: 'novo', texto: `Primeira vez: encontre uma carga que permita ${p.min} repetições com RIR ${p.rirTxt}, boa técnica e respiração livre.` };
   const comp = todos.filter(r => r.p && r.p.min === p.min && r.p.max === p.max);
@@ -933,7 +951,7 @@ function valoresIniciais(id, p) {
     const h = historicoEx(id), u = h[h.length - 1], inc = incremento(id), sug = sugestaoBloco(id, p);
     const faixa = r => Math.min(p.max, Math.max(p.min, r ?? p.min));
     const base = k => { if (!u) { const d = INICIAIS[id]; return { c: d ? d[0] : null, r: p.min }; } const us = u.sets[k] || u.sets[u.sets.length - 1]; return { c: us.c ?? null, r: faixa(menorLado(us)) }; };
-    const E = Array.from({ length: p.series }, (_, k) => { const b = base(k); const st = { t: 'E', c: b.c, r: b.r, rir: p.rir }; if (p.uni) st.rd = b.r; return st; });
+    const E = Array.from({ length: p.series }, (_, k) => { const b = base(k); const st = { t: 'E', c: b.c, r: b.r }; if (!prog().simples || k === p.series - 1) st.rir = p.rir; return st; });
     const cTrab = E.length ? num(E[0].c) : null, passo = inc || 2.5;
     const P = Array.from({ length: p.prep }, (_, k) => ({ t: 'P', c: cTrab ? Math.max(0, Math.round(cTrab * (p.prep > 1 && k === 0 ? 0.4 : 0.6) / passo) * passo) : null, r: p.prep > 1 && k === 0 ? 20 : 15 }));
     return { origem: sug.tipo, inc, sug, sets: P.concat(E) };
@@ -1571,16 +1589,17 @@ const CONTEUDO_EX = {
   extensao_lombar_maquina: { passos: ['Sente na máquina, ajuste o encosto na parte alta das costas e apoie os pés.', 'Leve o tronco para trás até ficar ereto, empurrando o encosto.', 'Volte devagar à posição inicial.'], dicas: ['Movimento lento, sem impulso.', 'Respire normalmente; solte o ar ao estender.'], erros: ['Passar da vertical, forçando a lombar.', 'Usar impulso para voltar.'] },
   coice_cabo: { passos: ['Prenda a caneleira no tornozelo e fique de frente para a polia baixa, com as mãos apoiadas na torre.', 'Com o abdômen firme, leve a perna para trás e um pouco para cima, estendendo o quadril.', 'Volte devagar até a perna ficar ao lado da outra. Faça os dois lados.'], dicas: ['Contraia o glúteo no fim do movimento.', 'Tronco levemente inclinado e parado.'], erros: ['Arquear a lombar para levar a perna mais alto.', 'Balançar a perna com impulso.'] },
   desenvolvimento_maquina: { passos: ['Ajuste o banco para os pegadores ficarem na altura dos ombros e apoie bem as costas.', 'Empurre os pegadores para cima até quase estender os braços.', 'Desça devagar até a altura dos ombros.'], dicas: ['Solte o ar ao empurrar.', 'Abdômen firme e costas no encosto.'], erros: ['Arquear a lombar para empurrar.', 'Travar os cotovelos no alto.'] },
-  remada_articulada: { passos: ['Ajuste o banco para os pegadores ficarem na altura do meio do peito e apoie o peito na almofada.', 'Puxe os pegadores até a lateral do tronco, levando os cotovelos para trás.', 'Volte devagar até estender os braços.'], dicas: ['Junte as escápulas no fim do movimento.', 'Peito colado no apoio o tempo todo.'], erros: ['Tirar o peito do apoio para puxar.', 'Encolher os ombros.'] }
+  remada_articulada: { passos: ['Ajuste o banco para os pegadores ficarem na altura do meio do peito e apoie o peito na almofada.', 'Puxe os pegadores até a lateral do tronco, levando os cotovelos para trás.', 'Volte devagar até estender os braços.'], dicas: ['Junte as escápulas no fim do movimento.', 'Peito colado no apoio o tempo todo.'], erros: ['Tirar o peito do apoio para puxar.', 'Encolher os ombros.'] },
+  agachamento_smith: { passos: ['Apoie a barra do Smith no alto das costas, com os pés um pouco à frente do corpo, na largura dos ombros.', 'Destrave a barra e desça dobrando joelhos e quadril até as coxas ficarem paralelas ao chão.', 'Suba empurrando o chão com o pé inteiro e trave a barra no fim da série.'], dicas: ['Abdômen firme e peito aberto.', 'Joelhos na direção das pontas dos pés.'], erros: ['Tirar os calcanhares do chão.', 'Deixar os joelhos caírem para dentro.'] }
 };
 
 const FOTO_EX = { leg_press: 'legpress', puxada_neutra: 'puxada', mesa_flexora: 'flexora' };
 /* fotos curadas dos exercícios: arquivos de texto fotos-ex-1.js a fotos-ex-4.js no repositório oficial (o teste usa os mesmos, pelo mesmo domínio) */
 /* arquivos de fotos no repositório oficial, pelo nome exato (o 19 fica reservado para o próximo lote; enquanto não existir, é ignorado): as partes 5 a 7 antigas (cartões) não são mais usadas; as trocas estão no fotos-ex-15.js e as próximas partes seguem 16, 17... */
-const BASE_FOTOS_EX = '/meu-treino/', ARQS_FOTOS_EX = ['fotos-ex-1.js', 'fotos-ex-2.js', 'fotos-ex-3.js', 'fotos-ex-4.js', 'fotos-ex-15.js', 'fotos-ex-16.js', 'fotos-ex-17.js', 'fotos-ex-18.js', 'fotos-ex-19.js', 'fotos-ex-20.js', 'fotos-ex-21.js'], VERSAO_FOTOS_EX = '1';
+const BASE_FOTOS_EX = '/meu-treino/', ARQS_FOTOS_EX = ['fotos-ex-1.js', 'fotos-ex-2.js', 'fotos-ex-3.js', 'fotos-ex-4.js', 'fotos-ex-15.js', 'fotos-ex-16.js', 'fotos-ex-17.js', 'fotos-ex-18.js', 'fotos-ex-19.js', 'fotos-ex-23.js', 'fotos-ex-24.js', 'fotos-ex-25.js', 'fotos-ex-26.js'], VERSAO_FOTOS_EX = '1';
 const fotosEx = () => window.FOTOS_EX || {};
 const ALIAS_EX = { extensora_uni: 'extensora' };
-/* fotos femininas (fotos-ex-20 e 21): usadas quando o perfil é Feminino; nos exercícios que só têm a versão feminina, valem para todos */
+/* fotos femininas (fotos-ex-23 a 26, Treino Raquel 2.0): usadas quando o perfil é Feminino; nos exercícios que só têm a versão feminina, valem para todos */
 const fotosExF = () => window.FOTOS_EX_F || {};
 const urlFotoEx = id => (sexoPerfil() === 'F' && (fotosExF()[id] || fotosExF()[ALIAS_EX[id]])) || fotosEx()[id] || fotosEx()[ALIAS_EX[id]] || (FOTO_EX[id] && FOTOS[FOTO_EX[id]]) || fotosExF()[id] || null;
 function carregarFotosEx() {
@@ -1690,7 +1709,8 @@ const VIDEOS_PADRAO = {
   extensao_lombar_maquina: 'DEfell65tHE',
   coice_cabo: 'nv5mntbMLJs',
   desenvolvimento_maquina: 'JS7xFArLUo0',
-  remada_articulada: 'Sq7rWvJtzDY'
+  remada_articulada: 'Sq7rWvJtzDY',
+  agachamento_smith: 'LK-ktgN3S1w'
 };
 /* alternativas do Book: usadas automaticamente quando o vídeo principal não pode tocar dentro do app */
 /* reservas em ordem: o vídeo anterior do Book e a alternativa; usadas sozinhas quando o principal não toca dentro do app */
@@ -1727,8 +1747,8 @@ const VIDEOS_ALT = {
   rosca_inversa: ['qGy5g0z3sOs', 'Ys_Iy4ajKps']
 };
 /* vídeos com mulher executando: usados quando o perfil é Feminino (lista do Carlos para o Treino Raquel) */
-const VIDEOS_F = {elevacao_pelvica: 'HKWHOmZVxkA', stiff: '3bFsRPWZMfk', leg_press_alto: 'zk41e1oyF3o', mesa_flexora: '1GVBaYKn2cw', coice_cabo: 'nv5mntbMLJs', abdutora: 'UA4r6un0AAM', puxada_aberta: 'w4F6BOCOs6M', supino_maquina: 'dl61jKCgKyA', remada_baixa: 'c55_3wMWb8c', desenvolvimento_maquina: 'JS7xFArLUo0', rosca_inclinada: 'WtCyCPs0Hu0', prancha: 'sEw8EGZBC1w', leg_press: 'yn2B1_Tjla0', agachamento_sumo: 'shzuGpBi2d0', extensora: 'y7GhuVphn4s', flexora: 'c3cng1WqREQ', adutora: 'ob0TW9slbBQ', panturrilha_em_pe: 'qW4wVkYaeNY', remada_articulada: 'Sq7rWvJtzDY', crucifixo: 'Ac0rSsHg2p0', elevacao_lateral_halter: '8EU8WQGY_98', face_pull: 'p4U6b1wwhww', triceps_corda: 'MMc0xPdeuZI', pallof: 'G84ceO6XX9w'};
-const VIDEOS_VERTICAIS = new Set(['4DwBvjRwYwg', '5NfVgT4CHFQ', '6ml0iz19DPw', 'BGs-8aVpT3Y', 'CHRqgc7iXIc', 'M-3NZhiypDc', 'MxO5joRVQUs', 'MzjQ92Lv9Xk', 'O3rDfWaXhhs', 'POd7l3C_rFE', 'RNxjVs8l55k', 'UAFP97Auvwc', 'VgPf-8vFZkk', 'VsFkpRULNwg', 'aG8F1RO-N24', 'acC6hFJuQPU', 'b_VtMa5S_YU', 'e9wrvK3kcQs', 'eJHyVyKVMZ4', 'eLpfsGNV5nU', 'ejoas0rScwo', 'j7xmT_IqztY', 'jyZlk9qWYDc', 'lsb18p3cOAk', 'sb7dx0Ob9Ig', 'tvPNLsuOulg', 'vgkJb94lK10', 'yURmeIEl1Fg', 'G2ejht5MZM0', '1lcMaxNgoec', 'ceq2KGuY9Ts', '-uBR4AQpeeQ', 'KBAhS6vPmns', '16vOND4Eq20', 'xq_Ge3P7NM0', 'q-G3dUw3E7I', 'QlhycV-rKAs', 'zbNFcAmLdJk', 'jmznZ45g8jc', 'kYacj_JafUg', 'ZTVC_Vj2vhc', 'EygaKO0sCLk', 'dh4z-Qq4uQ0', 'AeX0gWqffPk', 'xP1wLymF2NE', 'pogiCCrc5JM', 'ajVFDny5NoM', 'ypA5NH4hqTU', 'EpUOIQFVQ6g', 'kqJ-43fdGJY', 'ph1JuNsv-d0', 'w2csAtnz9kA', 'na-tW30uRFo', 'GilFwBs_kOs', 'xDYL0tcj4Ek', 'FCgJhagwE6Y', 'AgBFYNWWQxg', 'wzuWScl_O8k', 'BtW0ABysvRc', 'FE5faJnXbTI', 'LeplBm2dEF8', 'Fql5Xnheu48', 'DEfell65tHE', 'HKWHOmZVxkA', '3bFsRPWZMfk', 'zk41e1oyF3o', '1GVBaYKn2cw', 'nv5mntbMLJs', 'UA4r6un0AAM', 'w4F6BOCOs6M', 'dl61jKCgKyA', 'c55_3wMWb8c', 'JS7xFArLUo0', 'WtCyCPs0Hu0', 'sEw8EGZBC1w', 'yn2B1_Tjla0', 'shzuGpBi2d0', 'y7GhuVphn4s', 'c3cng1WqREQ', 'ob0TW9slbBQ', 'qW4wVkYaeNY', 'Sq7rWvJtzDY', 'Ac0rSsHg2p0', '8EU8WQGY_98', 'p4U6b1wwhww', 'MMc0xPdeuZI']);
+const VIDEOS_F = {extensao_lombar: 'hiZJBbHKEzI', crunch_reverso: 'R6R4ctCvYjE', panturrilha_sentado: 'FeN-lPXi9F4', abducao_polia: '-szB18OSmLs', gluteo_maquina: 'cCKUK3huu8w', supino_inclinado_halter: 'ejVSypU1E6U', elevacao_lateral: 'j3yQ5f8dM60', panturrilha: '8nqXGH3lGuI', agachamento_smith: 'LK-ktgN3S1w', hack: 'x0waoZh8pnk', elevacao_pelvica: 'HKWHOmZVxkA', stiff: '3bFsRPWZMfk', leg_press_alto: 'zk41e1oyF3o', mesa_flexora: '1GVBaYKn2cw', coice_cabo: 'nv5mntbMLJs', abdutora: 'UA4r6un0AAM', puxada_aberta: 'w4F6BOCOs6M', supino_maquina: 'dl61jKCgKyA', remada_baixa: 'c55_3wMWb8c', desenvolvimento_maquina: 'JS7xFArLUo0', rosca_inclinada: 'WtCyCPs0Hu0', prancha: 'sEw8EGZBC1w', leg_press: 'yn2B1_Tjla0', agachamento_sumo: 'shzuGpBi2d0', extensora: 'y7GhuVphn4s', flexora: 'c3cng1WqREQ', adutora: 'ob0TW9slbBQ', panturrilha_em_pe: 'qW4wVkYaeNY', remada_articulada: 'Sq7rWvJtzDY', crucifixo: 'Ac0rSsHg2p0', elevacao_lateral_halter: '8EU8WQGY_98', face_pull: 'p4U6b1wwhww', triceps_corda: 'MMc0xPdeuZI', pallof: 'G84ceO6XX9w'};
+const VIDEOS_VERTICAIS = new Set(['hiZJBbHKEzI', 'R6R4ctCvYjE', 'FeN-lPXi9F4', '-szB18OSmLs', 'ejVSypU1E6U', 'j3yQ5f8dM60', '8nqXGH3lGuI', '4DwBvjRwYwg', '5NfVgT4CHFQ', '6ml0iz19DPw', 'BGs-8aVpT3Y', 'CHRqgc7iXIc', 'M-3NZhiypDc', 'MxO5joRVQUs', 'MzjQ92Lv9Xk', 'O3rDfWaXhhs', 'POd7l3C_rFE', 'RNxjVs8l55k', 'UAFP97Auvwc', 'VgPf-8vFZkk', 'VsFkpRULNwg', 'aG8F1RO-N24', 'acC6hFJuQPU', 'b_VtMa5S_YU', 'e9wrvK3kcQs', 'eJHyVyKVMZ4', 'eLpfsGNV5nU', 'ejoas0rScwo', 'j7xmT_IqztY', 'jyZlk9qWYDc', 'lsb18p3cOAk', 'sb7dx0Ob9Ig', 'tvPNLsuOulg', 'vgkJb94lK10', 'yURmeIEl1Fg', 'G2ejht5MZM0', '1lcMaxNgoec', 'ceq2KGuY9Ts', '-uBR4AQpeeQ', 'KBAhS6vPmns', '16vOND4Eq20', 'xq_Ge3P7NM0', 'q-G3dUw3E7I', 'QlhycV-rKAs', 'zbNFcAmLdJk', 'jmznZ45g8jc', 'kYacj_JafUg', 'ZTVC_Vj2vhc', 'EygaKO0sCLk', 'dh4z-Qq4uQ0', 'AeX0gWqffPk', 'xP1wLymF2NE', 'pogiCCrc5JM', 'ajVFDny5NoM', 'ypA5NH4hqTU', 'EpUOIQFVQ6g', 'kqJ-43fdGJY', 'ph1JuNsv-d0', 'w2csAtnz9kA', 'na-tW30uRFo', 'GilFwBs_kOs', 'xDYL0tcj4Ek', 'FCgJhagwE6Y', 'AgBFYNWWQxg', 'wzuWScl_O8k', 'BtW0ABysvRc', 'FE5faJnXbTI', 'LeplBm2dEF8', 'Fql5Xnheu48', 'DEfell65tHE', 'HKWHOmZVxkA', '3bFsRPWZMfk', 'zk41e1oyF3o', '1GVBaYKn2cw', 'nv5mntbMLJs', 'UA4r6un0AAM', 'w4F6BOCOs6M', 'dl61jKCgKyA', 'c55_3wMWb8c', 'JS7xFArLUo0', 'WtCyCPs0Hu0', 'sEw8EGZBC1w', 'yn2B1_Tjla0', 'shzuGpBi2d0', 'y7GhuVphn4s', 'c3cng1WqREQ', 'ob0TW9slbBQ', 'qW4wVkYaeNY', 'Sq7rWvJtzDY', 'Ac0rSsHg2p0', '8EU8WQGY_98', 'p4U6b1wwhww', 'MMc0xPdeuZI', 'LK-ktgN3S1w', 'x0waoZh8pnk']);
 let apiYT = null;
 function carregarApiYT() {
   if (apiYT) return apiYT;
@@ -1851,14 +1871,14 @@ const alternarMarca = (t, m) => { const l = marcas(t), i = l.indexOf(m); if (i >
 function cardExFoco(id) {
   const s = S.atual, d = EX[id] || { nome: nomeEx(id), equip: '', g: [], dica: '' }, e = s.ex[id];
   const hist = historicoEx(id), ult = hist[hist.length - 1], feitos = okSets(e).length, n = setsE(e).length, done = feitos === n && n > 0, orig = textoOrigem(e);
-  const p = e.p || {}, bl = p.prep != null, uni = !!p.uni, temP = e.sets.some(x => x.t === 'P'), simp = sessaoSimples(s);
+  const p = e.p || {}, bl = p.prep != null, uni = false, temP = e.sets.some(x => x.t === 'P') && !sessaoSimples(s), simp = sessaoSimples(s);
   let h = `<div class="exercise foco ${done ? 'done' : ''}" data-ex="${id}">
     <div class="row between" style="margin-bottom:6px"><strong>Registro das séries</strong><span class="ex-cont" data-cont>${feitos}/${n}</span></div>
     ${orig ? `<p class="nota-ini">${esc(orig)}</p>` : ''}
     ${e.sugCarga != null && !e.sugUsada ? `<div class="sug-banner"><span>Sugestão: ${esc(fmtKg(e.sugCarga))} nas séries efetivas</span><button class="btn small" data-a="usar-sug">Usar</button></div>` : ''}
     ${ult ? `<p class="ultima">Última vez (${dataCurta(ult.d)}): ${esc(fmtSets(ult.sets))}${ult.dif && !simp ? `, ${ult.dif.toLowerCase()}` : ''}${!ult.sets.some(x => x.rir != null) ? '' : simp ? (ult.sets[ult.sets.length - 1].rir != null ? ` · RIR ${ult.sets[ult.sets.length - 1].rir} na última` : '') : ` · RIR ${ult.sets.map(x => x.rir ?? '?').join(', ')}`}</p>` : ''}
     ${temP ? '<p class="smalltxt" style="margin:0 0 6px">P = preparatória (não conta como efetiva). S = série efetiva.</p>' : ''}
-    <div class="setcab foco" aria-hidden="true"><span></span><span>Carga (kg)</span><span>${uni ? 'Reps esq.' : id === 'prancha' ? 'Segundos' : 'Repetições'}</span><span></span></div>`;
+    <div class="setcab foco" aria-hidden="true"><span></span><span>Carga (kg)</span><span>${id === 'prancha' ? 'Segundos' : p.uni ? 'Reps (cada lado)' : 'Repetições'}</span><span></span></div>`;
   let nP = 0, nE = 0;
   e.sets.forEach((st, k) => {
     const cls = f => (st.ok ? 'class="locked" readonly' : st['m' + f] ? '' : 'class="sug"'), dis = st.ok ? 'disabled' : '', prep = st.t === 'P';
@@ -1868,7 +1888,7 @@ function cardExFoco(id) {
       <div class="step"><button data-a="passo" data-campo="r" data-d="-1" aria-label="Menos repetições na série ${k + 1}" ${dis}>−</button><input inputmode="numeric" data-f="r" value="${st.r ?? ''}" placeholder="reps" aria-label="Repetições da série ${k + 1}" ${cls('r')}><button data-a="passo" data-campo="r" data-d="1" aria-label="Mais repetições na série ${k + 1}" ${dis}>+</button></div>
       <button class="validate-set" data-a="ok" aria-pressed="${!!st.ok}" aria-label="${st.ok ? 'Desfazer' : 'Validar'} série ${rot}">✓</button></div>`;
     if (uni && !prep) h += `<div class="lado-dir" data-k="${k}"><span class="rot">Reps dir.</span><div class="step"><button data-a="passo" data-campo="rd" data-d="-1" aria-label="Menos repetições do lado direito na série ${rot}" ${dis}>−</button><input inputmode="numeric" data-f="rd" value="${st.rd ?? ''}" placeholder="reps" aria-label="Repetições do lado direito na série ${rot}" ${cls('rd')}><button data-a="passo" data-campo="rd" data-d="1" aria-label="Mais repetições do lado direito na série ${rot}" ${dis}>+</button></div></div>`;
-    if ((bl || (simp && k === e.sets.length - 1)) && !prep) h += `<div class="rirrow" data-k="${k}" role="group" aria-label="Repetições em reserva na série ${rot}"><span>RIR</span>${[0, 1, 2, 3, 4].map(v => `<button data-a="rir" data-v="${v}" aria-pressed="${st.rir === v}">${v === 4 ? '4+' : v}</button>`).join('')}</div>`;
+    if ((simp ? k === e.sets.length - 1 : bl) && !prep) h += `<div class="rirrow" data-k="${k}" role="group" aria-label="Repetições em reserva na série ${rot}"><span>RIR</span>${[0, 1, 2, 3, 4].map(v => `<button data-a="rir" data-v="${v}" aria-pressed="${st.rir === v}">${v === 4 ? '4+' : v}</button>`).join('')}</div>`;
   });
   h += `<div class="acoes-serie"><button class="add-set" data-a="menos-serie" aria-label="Remover uma série">− Série</button><button class="add-set" data-a="mais-serie" aria-label="Adicionar uma série">+ Série</button><button class="validar-todas" data-a="todas" ${done ? 'disabled' : ''}>${done ? '✓ Todas validadas' : '✓ Validar todas'}</button></div>`;
   if (e.enviado) h += `<div class="enviado"><span>✓ ${esc((sessaoSimples(S.atual) ? '' : e.dif) || 'Registrado')}${e.desc ? ' · ' + esc(e.desc) : ''}</span><button data-a="editar-envio">Editar</button></div>`;
@@ -1934,7 +1954,8 @@ function proximoPendente(id) {
   const ordem = i < 0 ? l : l.slice(i + 1).concat(l.slice(0, i));
   return ordem.find(k => !s.ex[k].enviado) || null;
 }
-function abrirExercicio(id) { if (!S.atual || !S.atual.ex[id]) return; S.atual.foco = id; S.abaEx = 'exec'; salvarAtual(true); render(); window.scrollTo(0, 0); }
+const abaPadrao = () => (sessaoSimples(S.atual) ? null : 'exec');
+function abrirExercicio(id) { if (!S.atual || !S.atual.ex[id]) return; S.atual.foco = id; S.abaEx = abaPadrao(); salvarAtual(true); render(); window.scrollTo(0, 0); }
 function fecharExercicio() { if (!S.atual) return; S.atual.foco = null; salvarAtual(true); render(); window.scrollTo(0, 0); }
 function irProximoEx(id) {
   const prox = proximoPendente(id);
@@ -1958,7 +1979,7 @@ function conteudoAba(id, aba) {
 }
 function vExercicio(id) {
   const s = S.atual, d = EX[id] || { nome: nomeEx(id), equip: '', g: [], gi: [] }, e = s.ex[id], p = e.p || prescricao(id, s.treino);
-  const idx = s.lista.indexOf(id), n = s.lista.length, aba = S.abaEx || 'exec';
+  const idx = s.lista.indexOf(id), n = s.lista.length, aba = S.abaEx === undefined ? abaPadrao() : S.abaEx;
   const hist = historicoEx(id), ult = hist[hist.length - 1];
   const ultCarga = ult && ult.sets && ult.sets.length ? Math.max(...ult.sets.map(x => num(x.c) || 0)) : null;
   const ic = {
@@ -1966,17 +1987,18 @@ function vExercicio(id) {
     carga: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7a3 3 0 1 1 6 0"/><path d="M6 8h12l2 13H4z"/><path d="M12 12v5M9.5 14.5h5"/></svg>', descanso: ICO.cronometro
   };
   const abas = [['exec', 'Execução'], ['musc', 'Músculos'], ['dicas', 'Dicas'], ['erros', 'Erros']];
-  const trD = treinoDef(s.treino) || {}, prepNota = s.bloco && trD.prep && idx === 0 && trD.prepEx && s.ex[trD.prepEx] && trD.prepEx !== id;
+  const trD = treinoDef(s.treino) || {}, prepNota = s.bloco && !sessaoSimples(s) && trD.prep && idx === 0 && trD.prepEx && s.ex[trD.prepEx] && trD.prepEx !== id;
   return `${s.bloco ? `<div class="smalltxt" style="margin:0 0 6px">Semana ${s.semana} de 12 · Variante ${s.variante} · RIR ${esc(p.rirTxt || '')}</div>` : ''}
     ${prepNota ? `<div class="sug-banner"><span>${esc(trD.prep)}</span><button class="btn small" data-a="abrir-ex" data-id="${trD.prepEx}">Registrar</button></div>` : ''}
     <div class="exv-cab"><div style="min-width:0"><div class="exv-nome">${esc(d.nome)}</div><div class="smalltxt" style="margin:4px 0 0">Exercício ${idx + 1} de ${n} · <span class="reg">${esc(d.g.join(', '))}</span>${d.equip ? ' · ' + esc(d.equip.toLowerCase()) : ''}</div>${e.orig ? `<div class="smalltxt" style="margin:2px 0 0">No lugar de: ${esc(nomeEx(e.orig))}</div>` : ''}</div>
-      <div class="exv-acoes"><button class="btn ghost small" data-a="trocar" data-ex-id="${id}" aria-label="Trocar ${esc(d.nome)} por outro exercício">⇄ Trocar</button></div></div>
+      <div class="exv-acoes">${e.extra ? (okSets(e).length ? '<span class="pill">Extra</span>' : `<button class="btn ghost small" data-a="rem-extra" data-ex-id="${id}" aria-label="Tirar ${esc(d.nome)} do treino de hoje">Remover</button>`) : `<button class="btn ghost small" data-a="trocar" data-ex-id="${id}" aria-label="Trocar ${esc(d.nome)} por outro exercício">⇄ Trocar</button>`}</div></div>
     ${midiaEx(id)}
     <div class="abas" role="tablist" aria-label="Como fazer">${abas.map(([k, t]) => `<button role="tab" aria-selected="${aba === k}" data-a="aba-ex" data-aba="${k}">${t}</button>`).join('')}</div>
-    <div class="card" style="margin:0"><div class="exv-conteudo" id="exv-conteudo">${conteudoAba(id, aba)}</div><p class="nota-orient">Orientação geral. Em caso de dor, pare e fale com seu profissional.</p></div>
+    <div class="card" id="exv-guia" style="margin:0" ${aba ? '' : 'hidden'}><div class="exv-conteudo" id="exv-conteudo">${aba ? conteudoAba(id, aba) : ''}</div><p class="nota-orient">Orientação geral. Em caso de dor, pare e fale com seu profissional.</p></div>
     <div class="exv-stats"><div>${ic.series}<b>${p.prep != null ? `${p.prep ? p.prep + 'P+' : ''}${p.series}E` : p.series}</b><span>Séries</span></div><div>${ic.reps}<b>${p.min}–${p.max}</b><span>${id === 'prancha' ? 'Segundos' : p.uni ? 'Reps por lado' : 'Repetições'}</span></div><div>${ic.carga}<b>${ultCarga != null ? numBR(ultCarga) + ' kg' : '—'}</b><span>Última carga</span></div><div>${ic.descanso}<b>${p.rest}${p.restMax ? '–' + p.restMax : ''} s</b><span>Descanso</span></div></div>
     ${ALERTA_EX[id] ? `<p class="alerta">${esc(ALERTA_EX[id])}</p>` : ''}
     ${cardEx(id)}
+    ${idx === n - 1 && !s.forcaOk ? '<button class="add-ex" data-a="add-ex">+ Adicionar exercício</button>' : ''}
     <div class="exv-nav"><button class="btn secondary small" data-a="ex-ant" ${idx <= 0 ? 'disabled' : ''}>‹ Anterior</button><button class="btn secondary small" data-a="lista-treino">Lista do treino</button><button class="btn secondary small" data-a="ex-prox" ${idx >= n - 1 ? 'disabled' : ''}>Próximo ›</button></div>
     <p class="aviso" style="margin-top:10px">Tontura, dor ou aperto no peito, falta de ar fora do normal ou dor de cabeça forte: pare o treino.</p>`;
 }
@@ -1985,7 +2007,7 @@ function linhaExLista(id, i) {
   const d = EX[id] || { nome: nomeEx(id), g: [] }, p = e.p || prescricao(id, s.treino), f = okSets(e).length, n = setsE(e).length;
   const estado = e.enviado ? 'feito' : f ? 'andamento' : 'pendente', fu = urlFotoEx(id);
   const mini = fu ? `<img class="thumb p" src="${esc(fu)}" alt="" loading="lazy" data-esconde>` : `<span class="thumb p" aria-hidden="true">${ICON_CAM}</span>`;
-  return `<button class="exl ${estado}" data-a="abrir-ex" data-id="${id}"><span class="exl-n">${i + 1}</span>${mini}<span class="exl-info"><span class="exl-nome">${esc(d.nome)}</span><span class="reg">${esc(d.g.join(', '))}</span><span class="smalltxt" style="margin:0">${p.prep ? p.prep + 'P + ' : ''}${p.series}${p.prep != null ? 'E' : ' séries'} · ${p.min}–${p.max}${p.uni ? '/lado' : ' reps'}</span></span><span class="exl-estado">${e.enviado ? '✓ ' : ''}${f}/${n}</span></button>`;
+  return `<button class="exl ${estado}" data-a="abrir-ex" data-id="${id}"><span class="exl-n">${i + 1}</span>${mini}<span class="exl-info"><span class="exl-nome">${esc(d.nome)}${e.extra ? ' <span class="pill">Extra</span>' : ''}</span><span class="reg">${esc(d.g.join(', '))}</span><span class="smalltxt" style="margin:0">${p.prep ? p.prep + 'P + ' : ''}${p.series}${p.prep != null ? 'E' : ' séries'} · ${p.min}–${p.max}${p.uni ? '/lado' : ' reps'}</span></span><span class="exl-estado">${e.enviado ? '✓ ' : ''}${f}/${n}</span></button>`;
 }
 function vSession() {
   const s = S.atual, tr = treinoDef(s.treino), pr = progressoTexto(s);
@@ -1993,15 +2015,16 @@ function vSession() {
   const pend = proximoPendente(null);
   let h = `<h2 style="margin-top:0">Treino ${esc(s.treino)} — ${esc(nomeTreino(s))}</h2><p class="muted">${esc(tr ? tr.desc : '')}</p>
     ${s.bloco ? `<div class="card"><div class="row between"><span class="pill">Semana ${s.semana} de 12 · Variante ${s.variante}</span><span class="pill">Ciclo ${s.ciclo}</span></div>
-      <p class="smalltxt" style="margin:8px 0 0">${esc(SEMANAS_BLOCO[s.semana].txt)}</p><p class="smalltxt" style="margin:6px 0 0">Séries efetivas: ${esc(metaSemanaTxt(s.semana))} · RIR ${esc(SEMANAS_BLOCO[s.semana].rir)}. Preparatórias (P) não contam como efetivas.</p>
-      ${tr && tr.prep ? `<p class="nota-ini" style="margin-top:8px">${esc(tr.prep)}</p>` : ''}</div>` : ''}
+      ${sessaoSimples(s) ? `<p class="smalltxt" style="margin:8px 0 0">RIR ${esc(SEMANAS_BLOCO[s.semana].rir)} · 1 preparatória por exercício</p>` : `<p class="smalltxt" style="margin:8px 0 0">${esc(SEMANAS_BLOCO[s.semana].txt)}</p><p class="smalltxt" style="margin:6px 0 0">Séries efetivas: ${esc(metaSemanaTxt(s.semana))} · RIR ${esc(SEMANAS_BLOCO[s.semana].rir)}. Preparatórias (P) não contam como efetivas.</p>`}
+      ${tr && tr.prep && !sessaoSimples(s) ? `<p class="nota-ini" style="margin-top:8px">${esc(tr.prep)}</p>` : ''}</div>` : ''}
     <div class="card"><div class="row between"><strong>Progresso da sessão</strong><strong id="prog-pct">${pr.pct}%</strong></div>
       <div class="progress" style="margin-top:9px"><span id="prog-bar" class="${pr.pct === 100 ? 'cheio' : ''}" style="width:${pr.pct}%"></span></div><div class="smalltxt" id="prog-txt" style="margin-top:7px">${pr.txt}</div></div>
     <div class="card"><div class="row between"><div><span class="pill">Etapa 1</span><h3 style="margin-top:8px">Musculação — primeiro</h3></div><span class="pill">Força e hipertrofia · antes do cardio</span></div>
-      <p class="smalltxt">Valores tracejados são sugestões: confira, ajuste se precisar e valide. O descanso começa sozinho, cerca de 2 a 3 min nos multiarticulares e 60 a 90 s nos isoladores.</p>
+      ${sessaoSimples(s) ? '' : '<p class="smalltxt">Valores tracejados são sugestões: confira, ajuste se precisar e valide. O descanso começa sozinho, cerca de 2 a 3 min nos multiarticulares e 60 a 90 s nos isoladores.</p>'}
       <p class="aviso">Tontura, dor ou aperto no peito, falta de ar fora do normal ou dor de cabeça forte: pare o treino.</p>
       ${pend ? `<button class="btn full cta" style="margin:4px 0 12px" data-a="abrir-ex" data-id="${pend}">${ICO.playLinha}${okSets(s.ex[pend]).length || s.lista.indexOf(pend) > 0 ? 'Continuar' : 'Começar'}: ${esc(nomeEx(pend))}</button>` : ''}
       <div class="exercise-list">${s.lista.map((id, i) => linhaExLista(id, i)).join('')}</div>
+      ${s.forcaOk ? '' : '<button class="add-ex" data-a="add-ex">+ Adicionar exercício</button>'}
       <button class="complete-session ${s.forcaOk ? 'done' : ''}" data-a="forca">${s.forcaOk ? '✓ Musculação concluída' : 'Concluir sessão de musculação'}</button></div>
     <div class="card" id="cardio-card">${cardioInner()}</div>
     <div class="card" id="final-card"><div class="field"><span>Como foi a sessão?</span><div class="esforco" role="group" aria-label="Esforço da sessão">${ESFORCOS.map(([n]) => `<button data-a="esforco" data-n="${n}" aria-pressed="${s.esforco === n}">${n}</button>`).join('')}</div></div>
@@ -2052,6 +2075,32 @@ function verificarFimMusculacao() {
   }
 }
 /* trocar exercício na sessão, só hoje ou também nos próximos treinos */
+/* exercício extra: para quem ainda está no pique; entra no fim do treino de hoje, sem mudar o programa */
+const semAcento = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+async function adicionarExercicio() {
+  const s = S.atual; if (!s || s.forcaOk) return;
+  const ids = Object.keys(EX).filter(k => !s.lista.includes(k) && !ALIAS_EX[k]);
+  const grupos = [...new Set(ids.map(k => EX[k].g[0] || 'Outros'))].sort((a, b) => a.localeCompare(b, 'pt'));
+  const op = k => { const d = EX[k], u = urlFotoEx(k); return `<button class="addex-op" data-r="${k}" data-busca="${esc(semAcento(d.nome + ' ' + d.g.concat(d.gi || []).join(' ') + ' ' + d.equip))}">${u ? `<img src="${esc(u)}" alt="" loading="lazy" data-esconde>` : `<span class="ico" aria-hidden="true">${ICON_CAM}</span>`}<span><strong>${esc(d.nome)}</strong><small class="muted">${esc(d.equip)} · ${d.series || 3} × ${d.min}–${d.max}</small></span></button>`; };
+  const html = `<div class="addex"><h3 style="margin:0">Adicionar exercício</h3><p class="smalltxt" style="margin:6px 0 10px">Entra no fim do treino de hoje. O programa não muda.</p>
+    <input type="search" class="addex-busca" placeholder="Buscar por nome ou músculo" aria-label="Buscar exercício">
+    ${grupos.map(g => `<div class="addex-grupo"><h4>${esc(g)}</h4>${ids.filter(k => (EX[k].g[0] || 'Outros') === g).map(op).join('')}</div>`).join('')}
+    <p class="smalltxt addex-nada" hidden>Nenhum exercício encontrado.</p></div>`;
+  const pendente = modal(html, [['Cancelar', '0', 'secondary']], 'troca-box');
+  const caixa = document.querySelector('.modal:last-of-type .addex');
+  if (caixa) caixa.querySelector('.addex-busca').addEventListener('input', ev => {
+    const t = semAcento(ev.target.value.trim()); let algum = false;
+    caixa.querySelectorAll('.addex-grupo').forEach(gr => { let vis = 0; gr.querySelectorAll('.addex-op').forEach(b => { const ok = !t || b.dataset.busca.includes(t); b.hidden = !ok; if (ok) vis++; }); gr.hidden = !vis; if (vis) algum = true; });
+    caixa.querySelector('.addex-nada').hidden = algum;
+  });
+  const novo = await pendente;
+  if (!novo || novo === '0' || !EX[novo] || s.lista.includes(novo)) return;
+  const p = prescricao(novo, null), v = valoresIniciais(novo, p);
+  s.lista.push(novo);
+  s.ex[novo] = { sets: v.sets.map(x => Object.assign({}, x, { ok: false })), desc: '', dif: null, enviado: false, origem: v.origem, inc: v.inc, p, extra: true };
+  s.foco = novo; S.abaEx = abaPadrao(); salvarAtual(true, true); render(); window.scrollTo(0, 0);
+  toast('Exercício adicionado ao treino de hoje');
+}
 async function trocarExercicio(id) {
   const s = S.atual, e = s.ex[id]; if (!e) return;
   if (okSets(e).length) { toast('Desfaça as séries validadas deste exercício antes de trocar', 4500); return; }
@@ -2741,7 +2790,7 @@ async function iniciarTreino(t, substituir) {
   const extra = P.bloco ? (() => { const b = bloco(); return { bloco: true, semana: b.semana, variante: varianteDe(b.semana), ciclo: b.ciclo, cardioRef: `até ${tr.cardioMin} min`, cardioTxt: tr.cardioTxt }; })() : {};
   S.atual = normalizarAtual(Object.assign({ id: 's' + Date.now(), tipo: 'sessao', v: 3, prog: P.versao, programa: progChave(), treino: t, nomeTreino: tr.nome, regiao: tr.regiao, lista,
     inicio: new Date().toISOString(), fim: null, status: 'andamento', forcaOk: false, esforco: 'Moderado', rpe: 5, obs: '', ex, foco: lista[0] || null }, extra));
-  S.abaEx = 'exec';
+  S.abaEx = abaPadrao();
   salvarAtual(true, true);
   ir('session', substituir); manterTelaLigada();
 }
@@ -2948,9 +2997,9 @@ async function tratarClique(ev) {
     case 'ex-ant': case 'ex-prox': { const l = s.lista, i = l.indexOf(s.foco) + (a === 'ex-prox' ? 1 : -1); if (l[i]) abrirExercicio(l[i]); break; }
     case 'ex-seguinte': irProximoEx(s.foco); break;
     case 'aba-ex': {
-      S.abaEx = b.dataset.aba;
-      document.querySelectorAll('.abas [data-a="aba-ex"]').forEach(x => x.setAttribute('aria-selected', String(x === b)));
-      const cx = $('#exv-conteudo'); if (cx && s.foco) cx.innerHTML = conteudoAba(s.foco, S.abaEx);
+      S.abaEx = sessaoSimples(s) && S.abaEx === b.dataset.aba ? null : b.dataset.aba;
+      document.querySelectorAll('.abas [data-a="aba-ex"]').forEach(x => x.setAttribute('aria-selected', String(x === b && !!S.abaEx)));
+      const cx = $('#exv-conteudo'), gu = $('#exv-guia'); if (gu) gu.hidden = !S.abaEx; if (cx && s.foco && S.abaEx) cx.innerHTML = conteudoAba(s.foco, S.abaEx);
       break;
     }
     case 'rir': { const art = b.closest('[data-ex]'), ex = s.ex[art.dataset.ex], st = ex.sets[+b.closest('[data-k]').dataset.k]; if (!st) return; st.rir = +b.dataset.v; b.parentElement.querySelectorAll('[data-a="rir"]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); salvarAtual(true); break; }
@@ -2979,12 +3028,14 @@ async function tratarClique(ev) {
         art.outerHTML = cardEx(id); toast('Registrado no treino'); return;
       }
       if (a === 'editar-envio') { e.enviado = false; if (e.desc) S.notas.add(id); art.outerHTML = cardEx(id); salvarAtual(true); return; }
-      if (a === 'mais-serie') { const lE = setsE(e), u = lE[lE.length - 1] || e.sets[e.sets.length - 1] || {}; const nv = { t: 'E', c: u.c ?? null, r: u.r ?? null, ok: false }; if (p.uni) nv.rd = u.rd ?? u.r ?? null; if (p.prep != null) nv.rir = p.rir; e.sets.push(nv); art.outerHTML = cardEx(id); atualizarProgresso(); salvarAtual(true, true); verificarFimMusculacao(); return; }
+      if (a === 'mais-serie') { const lE = setsE(e), u = lE[lE.length - 1] || e.sets[e.sets.length - 1] || {}; const nv = { t: 'E', c: u.c ?? null, r: u.r ?? null, ok: false }; if (p.prep != null) nv.rir = p.rir; if (sessaoSimples(s)) { const ant = e.sets[e.sets.length - 1]; if (ant && ant.t !== 'P') delete ant.rir; } e.sets.push(nv); art.outerHTML = cardEx(id); atualizarProgresso(); salvarAtual(true, true); verificarFimMusculacao(); return; }
       if (a === 'menos-serie') {
         if (setsE(e).length <= 1) { toast('O exercício precisa de pelo menos uma série efetiva'); return; }
         let k = -1; for (let i = e.sets.length - 1; i >= 0; i--) if (!e.sets[i].ok && e.sets[i].t !== 'P') { k = i; break; }
         if (k < 0) { toast('Todas as séries estão validadas. Toque no ✓ de uma série para desfazer antes de remover.', 4500); return; }
-        e.sets.splice(k, 1); art.outerHTML = cardEx(id); atualizarProgresso(); salvarAtual(true, true); verificarFimMusculacao(); return;
+        const tirada = e.sets.splice(k, 1)[0], nl = e.sets[e.sets.length - 1];
+        if (sessaoSimples(s) && k === e.sets.length && nl && nl.t !== 'P' && !nl.ok && nl.rir == null) { if (tirada.rir != null) nl.rir = tirada.rir; else if (p.prep != null) nl.rir = p.rir; }
+        art.outerHTML = cardEx(id); atualizarProgresso(); salvarAtual(true, true); verificarFimMusculacao(); return;
       }
       if (a === 'todas') {
         if (e.sets.some(st => !st.ok && st.r == null)) { toast('Preencha as repetições das séries pendentes'); return; }
@@ -2993,13 +3044,14 @@ async function tratarClique(ev) {
         const lin = b.closest('[data-k]'), st = e.sets[+lin.dataset.k];
         if (!st.ok) {
           if (st.r == null) { toast('Confira carga e repetições antes de validar'); $('[data-f="r"]', lin).focus(); return; }
-          if (st.rd === null && p.uni) st.rd = st.r;
           st.ok = true; prepararAudio(); bip(0); iniciarTimer(st.t === 'P' ? 60 : p.rest);
         } else st.ok = false;
       }
       art.outerHTML = cardEx(id); atualizarProgresso(); salvarAtual(true, true); verificarFimMusculacao(); break;
     }
     case 'trocar': trocarExercicio(b.dataset.exId || b.closest('[data-ex]').dataset.ex); break;
+    case 'add-ex': adicionarExercicio(); break;
+    case 'rem-extra': { const id = b.dataset.exId, i = s.lista.indexOf(id); if (i < 0 || !s.ex[id]) return; if (okSets(s.ex[id]).length) { toast('Desfaça as séries validadas para remover o extra', 4000); render(); return; } s.lista.splice(i, 1); delete s.ex[id]; s.foco = s.lista[i - 1] || null; salvarAtual(true, true); render(); window.scrollTo(0, 0); toast('Exercício extra removido'); break; }
     case 'troca-desfazer': { const pf = Object.assign({}, perfil()); pf.trocas = Object.assign({}, pf.trocas || {}); delete pf.trocas[b.dataset.orig]; gravarDoc(pf); render(); toast('O exercício do programa volta no próximo treino'); break; }
     case 'forca': {
       if (!s.forcaOk && !contarFeitas(s).ok && !await confirmar('Nenhuma série validada. Concluir a musculação assim mesmo?', 'Concluir', 'Voltar')) return;
